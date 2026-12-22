@@ -5,7 +5,7 @@ use App\Core\Auth;
 use App\Core\Url;
 
 $user         = Auth::currentUser();
-$filtrosTexto = $filtrosResumen !== [] ? implode(' | ', $filtrosResumen) : 'Ninguno (todos los registros)';
+$filtrosTexto = $filtrosResumen !== [] ? implode(' | ', $filtrosResumen) : 'Ninguno (toda la colección)';
 ?>
 
 <!-- Encabezado visible SOLO al imprimir -->
@@ -38,10 +38,9 @@ $filtrosTexto = $filtrosResumen !== [] ? implode(' | ', $filtrosResumen) : 'Ning
     </div>
 </div>
 
-<!-- Pestañas -->
+<!-- 3 Pestañas limpias -->
 <ul class="nav nav-tabs mb-4 no-print" role="tablist">
-    <li class="nav-item"><a class="nav-link <?= $planillaTab === 'maestra' ? 'active fw-semibold' : '' ?>" href="<?= Url::e(Url::to('/planillas')) ?>"><i class="bi bi-table me-1"></i>Planilla Maestra</a></li>
-    <li class="nav-item"><a class="nav-link <?= $planillaTab === 'variedades' ? 'active fw-semibold' : '' ?>" href="<?= Url::e(Url::to('/planillas/variedades')) ?>"><i class="bi bi-diagram-3 me-1"></i>Variedades Agrupadas</a></li>
-    <li class="nav-item"><a class="nav-link <?= $planillaTab === 'repetidas' ? 'active fw-semibold' : '' ?>" href="<?= Url::e(Url::to('/planillas/repetidas')) ?>"><i class="bi bi-arrow-left-right me-1"></i>Repetidas / Canje</a></li>
-    <li class="nav-item"><a class="nav-link <?= $planillaTab === 'movimientos' ? 'active fw-semibold' : '' ?>" href="<?= Url::e(Url::to('/planillas/movimientos')) ?>"><i class="bi bi-clock-history me-1"></i>Movimientos</a></li>
+    <li class="nav-item"><a class="nav-link <?= $planillaTab === 'general' ? 'active fw-semibold' : '' ?>" href="<?= Url::e(Url::to('/planillas')) ?>"><i class="bi bi-table me-1"></i>Planilla General</a></li>
+    <li class="nav-item"><a class="nav-link <?= $planillaTab === 'albumes' ? 'active fw-semibold' : '' ?>" href="<?= Url::e(Url::to('/planillas/albumes')) ?>"><i class="bi bi-journal-bookmark me-1"></i>Por Álbum</a></li>
+    <li class="nav-item"><a class="nav-link <?= $planillaTab === 'repetidas' ? 'active fw-semibold' : '' ?>" href="<?= Url::e(Url::to('/planillas/repetidas')) ?>"><i class="bi bi-arrow-left-right me-1"></i>Repetidas</a></li>
 </ul>

@@ -2,25 +2,31 @@
 
 /**
  * Scripts principales de NumisControl:
- * - Validación en cliente (login, registro, países, ubicaciones, monedas, movimientos).
- * - Conversión automática a mayúsculas en códigos.
- * - Buscador instantáneo y filtros por tipo en tablas.
- * - Modales Bootstrap 5 (Países, Ubicaciones, Movimientos, Eliminación, Lightbox).
- * - Asistente de Código Único y vista previa de fotografías de monedas.
+ * - Buscador interactivo sin jQuery para selectores de países (~195 países).
+ * - Filtros en tiempo real para Álbumes, Países y Usuarios.
+ * - Validación en cliente para formularios (login, registro, países, álbumes, monedas, usuarios, perfil).
+ * - Modales Bootstrap 5 (Países, Álbumes, Eliminación, Usuarios, Lightbox).
+ * - Vista previa de fotografías de monedas (JPG/PNG/WEBP máx. 3 MB).
  */
 document.addEventListener('DOMContentLoaded', () => {
     initPasswordToggles();
     initUppercaseInputs();
+    initSearchableSelects();
     initFormValidation();
-    initTableFilters();
-    initPaisesModals();
-    initUbicacionesModals();
-    initMonedasHelpers();
-    initMovimientoModal();
+    initPaisesTableAndModals();
+    initAlbumesGridAndModals();
+    initImagePreviews();
     initDeleteMonedaModal();
     initLightbox();
     initUsuariosTableAndModals();
 });
+
+function normalizeText(str) {
+    return (str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+}
 
 function initPasswordToggles() {
     document.querySelectorAll('[data-toggle-password]').forEach((button) => {
@@ -54,6 +60,56 @@ function initUppercaseInputs() {
     });
 }
 
+/**
+ * Buscador en tiempo real para <select> largos (ej. 195 países) sin jQuery.
+ */
+function initSearchableSelects() {
+    document.querySelectorAll('[data-select-search]').forEach((searchInput) => {
+        const selectId = searchInput.getAttribute('data-select-search');
+        const select = selectId ? document.getElementById(selectId) : null;
+        if (!select) return;
+
+        const allOptions = Array.from(select.options).map((opt) => ({
+            value: opt.value,
+            text: opt.textContent || '',
+            norm: normalizeText(opt.textContent || ''),
+        }));
+
+        searchInput.addEventListener('input', () => {
+            const q = normalizeText(searchInput.value.trim());
+            const currentVal = select.value;
+
+            select.innerHTML = '';
+            const matches = [];
+
+            allOptions.forEach((opt, idx) => {
+                // Conservar siempre la opción placeholder (valor vacío)
+                if (idx === 0 && opt.value === '') {
+                    const o = document.createElement('option');
+                    o.value = opt.value;
+                    o.textContent = opt.text;
+                    select.appendChild(o);
+                    return;
+                }
+
+                if (q === '' || opt.norm.includes(q)) {
+                    const o = document.createElement('option');
+                    o.value = opt.value;
+                    o.textContent = opt.text;
+                    if (opt.value === currentVal) o.selected = true;
+                    select.appendChild(o);
+                    matches.push(opt);
+                }
+            });
+
+            // Si queda una sola coincidencia exacta al escribir, seleccionarla automáticamente
+            if (q !== '' && matches.length === 1) {
+                select.value = matches[0].value;
+            }
+        });
+    });
+}
+
 function initFormValidation() {
     document.querySelectorAll('form[data-validate-form]').forEach((form) => {
         form.addEventListener('submit', (event) => {
@@ -62,181 +118,7 @@ function initFormValidation() {
 
             form.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
 
-            if (formType === 'register-admin') {
-                const nombreInput = form.querySelector('input[name="nombre"]');
-                const emailInput = form.querySelector('input[name="email"]');
-                const passwordInput = form.querySelector('input[name="password"]');
-                const confirmInput = form.querySelector('input[name="password_confirm"]');
-
-                if (nombreInput && nombreInput.value.trim().length < 3) {
-                    nombreInput.classList.add('is-invalid');
-                    errors.push('El nombre debe tener al menos 3 caracteres.');
-                }
-                if (emailInput && !isValidEmail(emailInput.value.trim())) {
-                    emailInput.classList.add('is-invalid');
-                    errors.push('Ingresa un correo electrónico válido.');
-                }
-                if (passwordInput && passwordInput.value.length < 8) {
-                    passwordInput.classList.add('is-invalid');
-                    errors.push('La contraseña debe tener al menos 8 caracteres.');
-                }
-                if (confirmInput && passwordInput && confirmInput.value !== passwordInput.value) {
-                    confirmInput.classList.add('is-invalid');
-                    errors.push('Las contraseñas no coinciden.');
-                }
-            } else if (formType === 'login') {
-                const emailInput = form.querySelector('input[name="email"]');
-                const passwordInput = form.querySelector('input[name="password"]');
-
-                if (emailInput && !isValidEmail(emailInput.value.trim())) {
-                    emailInput.classList.add('is-invalid');
-                    errors.push('Ingresa un correo electrónico válido.');
-                }
-                if (passwordInput && passwordInput.value.trim() === '') {
-                    passwordInput.classList.add('is-invalid');
-                    errors.push('Ingresa tu contraseña.');
-                }
-            } else if (formType === 'pais') {
-                const nombreInput = form.querySelector('input[name="nombre"]');
-                const isoInput = form.querySelector('input[name="codigo_iso"]');
-
-                if (nombreInput) {
-                    const nombreVal = nombreInput.value.trim();
-                    if (nombreVal.length < 2 || nombreVal.length > 100) {
-                        nombreInput.classList.add('is-invalid');
-                        errors.push('El nombre del país debe tener entre 2 y 100 caracteres.');
-                    }
-                }
-                if (isoInput) {
-                    const isoVal = isoInput.value.trim().toUpperCase();
-                    isoInput.value = isoVal;
-                    if (isoVal !== '' && (isoVal.length > 5 || !/^[A-Z0-9-]+$/.test(isoVal))) {
-                        isoInput.classList.add('is-invalid');
-                        errors.push('El código ISO debe tener máximo 5 caracteres alfanuméricos en mayúsculas.');
-                    }
-                }
-            } else if (formType === 'ubicacion') {
-                const codigoInput = form.querySelector('input[name="codigo"]');
-                const nombreInput = form.querySelector('input[name="nombre"]');
-                const tipoSelect = form.querySelector('select[name="tipo"]');
-
-                if (codigoInput) {
-                    const codigoVal = codigoInput.value.trim().toUpperCase();
-                    codigoInput.value = codigoVal;
-                    if (codigoVal === '' || codigoVal.length > 50 || !/^[A-Z0-9_-]+$/.test(codigoVal)) {
-                        codigoInput.classList.add('is-invalid');
-                        errors.push('El código es obligatorio (máx. 50 caracteres, solo letras, números, guion o guion bajo).');
-                    }
-                }
-                if (nombreInput) {
-                    const nombreVal = nombreInput.value.trim();
-                    if (nombreVal.length < 2 || nombreVal.length > 120) {
-                        nombreInput.classList.add('is-invalid');
-                        errors.push('El nombre de la ubicación debe tener entre 2 y 120 caracteres.');
-                    }
-                }
-                if (tipoSelect && tipoSelect.value.trim() === '') {
-                    tipoSelect.classList.add('is-invalid');
-                    errors.push('Selecciona un tipo de contenedor.');
-                }
-            } else if (formType === 'moneda') {
-                const paisSelect = form.querySelector('select[name="pais_id"]');
-                const denomInput = form.querySelector('input[name="denominacion"]');
-                const anioInput = form.querySelector('input[name="anio"]');
-                const codigoInput = form.querySelector('input[name="codigo_unico"]');
-                const variedadInput = form.querySelector('input[name="variedad"]');
-                const cantidadInput = form.querySelector('input[name="cantidad"]');
-                const repetidasInput = form.querySelector('input[name="repetidas"]');
-                const valorInput = form.querySelector('input[name="valor_estimado"]');
-
-                if (paisSelect && paisSelect.value === '') {
-                    paisSelect.classList.add('is-invalid');
-                    errors.push('Selecciona un país o emisor.');
-                }
-                if (denomInput && denomInput.value.trim() === '') {
-                    denomInput.classList.add('is-invalid');
-                    errors.push('Ingresa la denominación de la moneda.');
-                }
-                if (anioInput) {
-                    const anio = parseInt(anioInput.value, 10);
-                    if (Number.isNaN(anio) || anio < -3000 || anio > 2100) {
-                        anioInput.classList.add('is-invalid');
-                        errors.push('Ingresa un año válido entre -3000 y 2100.');
-                    }
-                }
-                if (codigoInput) {
-                    const cod = codigoInput.value.trim().toUpperCase();
-                    codigoInput.value = cod;
-                    if (cod === '' || cod.length > 50 || !/^[A-Z0-9._-]+$/.test(cod)) {
-                        codigoInput.classList.add('is-invalid');
-                        errors.push('Ingresa un código único válido (letras mayúsculas, números, guion, punto o guion bajo).');
-                    }
-                }
-                if (variedadInput && variedadInput.value.trim() === '') {
-                    variedadInput.classList.add('is-invalid');
-                    errors.push('Indica la variedad (o "Normal" si es emisión estándar).');
-                }
-
-                const cantidad = cantidadInput ? parseInt(cantidadInput.value, 10) : NaN;
-                const repetidas = repetidasInput ? parseInt(repetidasInput.value, 10) : NaN;
-
-                if (Number.isNaN(cantidad) || cantidad < 0) {
-                    if (cantidadInput) cantidadInput.classList.add('is-invalid');
-                    errors.push('La cantidad debe ser un entero mayor o igual a 0.');
-                }
-                if (Number.isNaN(repetidas) || repetidas < 0) {
-                    if (repetidasInput) repetidasInput.classList.add('is-invalid');
-                    errors.push('Las repetidas deben ser un entero mayor o igual a 0.');
-                }
-                if (!Number.isNaN(cantidad) && !Number.isNaN(repetidas) && repetidas > cantidad) {
-                    if (repetidasInput) repetidasInput.classList.add('is-invalid');
-                    errors.push('Las monedas repetidas no pueden ser mayores que la cantidad total.');
-                }
-
-                if (valorInput && valorInput.value.trim() !== '') {
-                    const val = parseFloat(valorInput.value);
-                    if (Number.isNaN(val) || val < 0) {
-                        valorInput.classList.add('is-invalid');
-                        errors.push('El valor estimado debe ser mayor o igual a 0.');
-                    }
-                }
-            } else if (formType === 'movimiento') {
-                const tipoSelect = form.querySelector('select[name="tipo"]');
-                const cantidadInput = form.querySelector('input[name="cantidad"]');
-                const direccionSelect = form.querySelector('select[name="direccion"]');
-                const repInput = form.querySelector('input[name="nueva_repetidas"]');
-                const stockActualEl = document.getElementById('movStockActual');
-
-                const stockActual = stockActualEl ? parseInt(stockActualEl.textContent || '0', 10) : 0;
-                const tipo = tipoSelect ? tipoSelect.value : '';
-                const cantidad = cantidadInput ? parseInt(cantidadInput.value, 10) : NaN;
-
-                if (Number.isNaN(cantidad) || cantidad <= 0) {
-                    if (cantidadInput) cantidadInput.classList.add('is-invalid');
-                    errors.push('La cantidad del movimiento debe ser mayor a 0.');
-                } else {
-                    let delta = cantidad;
-                    if (tipo === 'salida' || tipo === 'canje') {
-                        delta = -cantidad;
-                    } else if (tipo === 'ajuste' && direccionSelect && direccionSelect.value === 'restar') {
-                        delta = -cantidad;
-                    }
-
-                    const nuevoStock = stockActual + delta;
-                    if (nuevoStock < 0) {
-                        if (cantidadInput) cantidadInput.classList.add('is-invalid');
-                        errors.push(`El stock actual (${stockActual}) no puede quedar negativo.`);
-                    }
-
-                    if (repInput && repInput.value.trim() !== '') {
-                        const nuevasRep = parseInt(repInput.value, 10);
-                        if (Number.isNaN(nuevasRep) || nuevasRep < 0 || nuevasRep > nuevoStock) {
-                            repInput.classList.add('is-invalid');
-                            errors.push(`Las repetidas deben estar entre 0 y el nuevo stock (${Math.max(0, nuevoStock)}).`);
-                        }
-                    }
-                }
-            } else if (formType === 'user-create') {
+            if (formType === 'register-admin' || formType === 'user-create') {
                 const nombreInput = form.querySelector('input[name="nombre"]');
                 const emailInput = form.querySelector('input[name="email"]');
                 const passInput = form.querySelector('input[name="password"]');
@@ -257,6 +139,84 @@ function initFormValidation() {
                 if (confirmInput && passInput && confirmInput.value !== passInput.value) {
                     confirmInput.classList.add('is-invalid');
                     errors.push('Las contraseñas no coinciden.');
+                }
+            } else if (formType === 'login') {
+                const emailInput = form.querySelector('input[name="email"]');
+                const passInput = form.querySelector('input[name="password"]');
+
+                if (emailInput && !isValidEmail(emailInput.value.trim())) {
+                    emailInput.classList.add('is-invalid');
+                    errors.push('Ingresa un correo electrónico válido.');
+                }
+                if (passInput && passInput.value.trim() === '') {
+                    passInput.classList.add('is-invalid');
+                    errors.push('Ingresa tu contraseña.');
+                }
+            } else if (formType === 'pais') {
+                const nombreInput = form.querySelector('input[name="nombre"]');
+                const isoInput = form.querySelector('input[name="codigo_iso"]');
+
+                if (nombreInput && (nombreInput.value.trim().length < 2 || nombreInput.value.trim().length > 100)) {
+                    nombreInput.classList.add('is-invalid');
+                    errors.push('El nombre del país debe tener entre 2 y 100 caracteres.');
+                }
+                if (isoInput) {
+                    const isoVal = isoInput.value.trim().toUpperCase();
+                    isoInput.value = isoVal;
+                    if (isoVal !== '' && (isoVal.length > 5 || !/^[A-Z0-9-]+$/.test(isoVal))) {
+                        isoInput.classList.add('is-invalid');
+                        errors.push('El código ISO debe tener máximo 5 caracteres alfanuméricos en mayúsculas.');
+                    }
+                }
+            } else if (formType === 'album') {
+                const nombreInput = form.querySelector('input[name="nombre"]');
+                const caracInput = form.querySelector('input[name="caracteristica"]');
+
+                if (nombreInput && (nombreInput.value.trim().length < 2 || nombreInput.value.trim().length > 120)) {
+                    nombreInput.classList.add('is-invalid');
+                    errors.push('El nombre del álbum debe tener entre 2 y 120 caracteres.');
+                }
+                if (caracInput && (caracInput.value.trim().length < 2 || caracInput.value.trim().length > 120)) {
+                    caracInput.classList.add('is-invalid');
+                    errors.push('La característica del álbum debe tener entre 2 y 120 caracteres.');
+                }
+            } else if (formType === 'moneda') {
+                const paisSelect = form.querySelector('select[name="pais_id"]');
+                const denomInput = form.querySelector('input[name="denominacion"]');
+                const anioInput = form.querySelector('input[name="anio"]');
+                const cantidadInput = form.querySelector('input[name="cantidad"]');
+                const repetidasInput = form.querySelector('input[name="repetidas"]');
+
+                if (paisSelect && paisSelect.value === '') {
+                    paisSelect.classList.add('is-invalid');
+                    errors.push('Selecciona un país.');
+                }
+                if (denomInput && denomInput.value.trim() === '') {
+                    denomInput.classList.add('is-invalid');
+                    errors.push('Ingresa la denominación de la moneda.');
+                }
+                if (anioInput && anioInput.value.trim() !== '') {
+                    const anio = parseInt(anioInput.value, 10);
+                    if (Number.isNaN(anio) || anio < -3000 || anio > 2100) {
+                        anioInput.classList.add('is-invalid');
+                        errors.push('Ingresa un año válido entre -3000 y 2100.');
+                    }
+                }
+
+                const cantidad = cantidadInput ? parseInt(cantidadInput.value, 10) : NaN;
+                const repetidas = repetidasInput ? parseInt(repetidasInput.value, 10) : NaN;
+
+                if (Number.isNaN(cantidad) || cantidad < 1) {
+                    if (cantidadInput) cantidadInput.classList.add('is-invalid');
+                    errors.push('La cantidad total debe ser un entero mayor o igual a 1.');
+                }
+                if (Number.isNaN(repetidas) || repetidas < 0) {
+                    if (repetidasInput) repetidasInput.classList.add('is-invalid');
+                    errors.push('Las repetidas deben ser un entero mayor o igual a 0.');
+                }
+                if (!Number.isNaN(cantidad) && !Number.isNaN(repetidas) && repetidas > cantidad) {
+                    if (repetidasInput) repetidasInput.classList.add('is-invalid');
+                    errors.push('Las monedas repetidas no pueden ser mayores que la cantidad total.');
                 }
             } else if (formType === 'user-edit' || formType === 'profile-update') {
                 const nombreInput = form.querySelector('input[name="nombre"]');
@@ -316,52 +276,37 @@ function initFormValidation() {
     });
 }
 
-function initTableFilters() {
-    document.querySelectorAll('[data-table-filter]').forEach((searchInput) => {
-        const tableId = searchInput.getAttribute('data-table-filter');
-        const table = tableId ? document.getElementById(tableId) : null;
-        if (!table) return;
+function initPaisesTableAndModals() {
+    const searchInput = document.querySelector('[data-paises-search]');
+    const ownedSwitch = document.querySelector('[data-paises-only-owned]');
+    const table = document.getElementById('paisesTable');
 
-        const typeFilter = document.querySelector(`[data-table-type-filter="${tableId}"]`);
-        const countTargetId = table.getAttribute('data-count-target');
-        const countEl = countTargetId ? document.getElementById(countTargetId) : null;
+    if (table && searchInput) {
+        const countEl = document.getElementById('paisesCount');
+        const emptyRow = document.getElementById('paisesEmptyRow');
 
         const applyFilter = () => {
-            const query = searchInput.value.trim().toLowerCase();
-            const selectedType = typeFilter ? typeFilter.value : '';
-            const rows = table.querySelectorAll('tbody tr[data-filter-text]');
-            const emptyRow = table.querySelector('tbody tr[data-empty-search-row]');
-
-            let visibleCount = 0;
+            const q = normalizeText(searchInput.value.trim());
+            const onlyOwned = ownedSwitch ? ownedSwitch.checked : false;
+            const rows = table.querySelectorAll('tbody tr[data-pais-row]');
+            let visible = 0;
 
             rows.forEach((row) => {
-                const text = row.getAttribute('data-filter-text') || '';
-                const rowType = row.getAttribute('data-filter-type') || '';
-
-                const matchesText = query === '' || text.includes(query);
-                const matchesType = selectedType === '' || rowType === selectedType;
-
-                const show = matchesText && matchesType;
+                const text = normalizeText(row.getAttribute('data-filter-text') || '');
+                const hasCoins = row.getAttribute('data-has-coins') === '1';
+                const show = (q === '' || text.includes(q)) && (!onlyOwned || hasCoins);
                 row.classList.toggle('d-none', !show);
-                if (show) visibleCount++;
+                if (show) visible++;
             });
 
-            if (emptyRow) {
-                emptyRow.classList.toggle('d-none', visibleCount > 0 || rows.length === 0);
-            }
-            if (countEl) {
-                countEl.textContent = String(visibleCount);
-            }
+            if (emptyRow) emptyRow.classList.toggle('d-none', visible > 0);
+            if (countEl) countEl.textContent = String(visible);
         };
 
         searchInput.addEventListener('input', applyFilter);
-        if (typeFilter) {
-            typeFilter.addEventListener('change', applyFilter);
-        }
-    });
-}
+        if (ownedSwitch) ownedSwitch.addEventListener('change', applyFilter);
+    }
 
-function initPaisesModals() {
     const paisModal = document.getElementById('paisModal');
     if (paisModal) {
         paisModal.addEventListener('show.bs.modal', (event) => {
@@ -371,7 +316,6 @@ function initPaisesModals() {
             const mode = trigger.getAttribute('data-pais-mode') || 'create';
             const form = paisModal.querySelector('form');
             const titleEl = document.getElementById('paisModalLabel');
-            const actionEl = document.getElementById('paisAction');
             const idEl = document.getElementById('paisId');
             const nombreEl = document.getElementById('paisNombre');
             const isoEl = document.getElementById('paisCodigoIso');
@@ -383,14 +327,12 @@ function initPaisesModals() {
             if (mode === 'edit') {
                 if (form && form.getAttribute('data-edit-url')) form.action = form.getAttribute('data-edit-url');
                 if (titleEl) titleEl.textContent = 'Editar País';
-                if (actionEl) actionEl.value = 'update';
                 if (idEl) idEl.value = trigger.getAttribute('data-id') || '';
                 if (nombreEl) nombreEl.value = trigger.getAttribute('data-nombre') || '';
                 if (isoEl) isoEl.value = (trigger.getAttribute('data-codigo-iso') || '').toUpperCase();
             } else {
                 if (form && form.getAttribute('data-create-url')) form.action = form.getAttribute('data-create-url');
                 if (titleEl) titleEl.textContent = 'Nuevo País';
-                if (actionEl) actionEl.value = 'create';
                 if (idEl) idEl.value = '';
                 if (nombreEl) nombreEl.value = '';
                 if (isoEl) isoEl.value = '';
@@ -418,7 +360,7 @@ function initPaisesModals() {
 
             if (warningEl && submitBtn) {
                 if (monedas > 0) {
-                    warningEl.textContent = `Este país tiene ${monedas} moneda(s) asociada(s) y no podrá eliminarse hasta reasignarlas o eliminarlas.`;
+                    warningEl.textContent = `Este país tiene ${monedas} moneda(s) en tu colección y no puede eliminarse.`;
                     warningEl.classList.remove('d-none');
                     submitBtn.disabled = true;
                 } else {
@@ -431,22 +373,50 @@ function initPaisesModals() {
     }
 }
 
-function initUbicacionesModals() {
-    const ubicacionModal = document.getElementById('ubicacionModal');
-    if (ubicacionModal) {
-        ubicacionModal.addEventListener('show.bs.modal', (event) => {
+function initAlbumesGridAndModals() {
+    const searchInput = document.querySelector('[data-album-search]');
+    const caracFilter = document.querySelector('[data-album-carac-filter]');
+    const grid = document.getElementById('albumesGrid');
+
+    if (grid && searchInput) {
+        const countEl = document.getElementById('albumesCount');
+        const emptyBox = document.getElementById('albumesEmptySearch');
+
+        const applyFilter = () => {
+            const q = normalizeText(searchInput.value.trim());
+            const carac = caracFilter ? caracFilter.value : '';
+            const cards = grid.querySelectorAll('[data-album-card]');
+            let visible = 0;
+
+            cards.forEach((card) => {
+                const text = normalizeText(card.getAttribute('data-filter-text') || '');
+                const cardCarac = card.getAttribute('data-filter-carac') || '';
+                const show = (q === '' || text.includes(q)) && (carac === '' || cardCarac === carac);
+                card.classList.toggle('d-none', !show);
+                if (show) visible++;
+            });
+
+            if (emptyBox) emptyBox.classList.toggle('d-none', visible > 0);
+            if (countEl) countEl.textContent = String(visible);
+        };
+
+        searchInput.addEventListener('input', applyFilter);
+        if (caracFilter) caracFilter.addEventListener('change', applyFilter);
+    }
+
+    const albumModal = document.getElementById('albumModal');
+    if (albumModal) {
+        albumModal.addEventListener('show.bs.modal', (event) => {
             const trigger = event.relatedTarget;
             if (!trigger) return;
 
-            const mode = trigger.getAttribute('data-ubicacion-mode') || 'create';
-            const form = ubicacionModal.querySelector('form');
-            const titleEl = document.getElementById('ubicacionModalLabel');
-            const actionEl = document.getElementById('ubicacionAction');
-            const idEl = document.getElementById('ubicacionId');
-            const codigoEl = document.getElementById('ubicacionCodigo');
-            const nombreEl = document.getElementById('ubicacionNombre');
-            const tipoEl = document.getElementById('ubicacionTipo');
-            const descEl = document.getElementById('ubicacionDescripcion');
+            const mode = trigger.getAttribute('data-album-mode') || 'create';
+            const form = albumModal.querySelector('form');
+            const titleEl = document.getElementById('albumModalLabel');
+            const idEl = document.getElementById('albumId');
+            const nombreEl = document.getElementById('albumNombre');
+            const caracEl = document.getElementById('albumCaracteristica');
+            const descEl = document.getElementById('albumDescripcion');
             const alertEl = form ? form.querySelector('[data-form-alert]') : null;
 
             if (form) form.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
@@ -454,48 +424,43 @@ function initUbicacionesModals() {
 
             if (mode === 'edit') {
                 if (form && form.getAttribute('data-edit-url')) form.action = form.getAttribute('data-edit-url');
-                if (titleEl) titleEl.textContent = 'Editar Ubicación';
-                if (actionEl) actionEl.value = 'update';
+                if (titleEl) titleEl.textContent = 'Editar Álbum';
                 if (idEl) idEl.value = trigger.getAttribute('data-id') || '';
-                if (codigoEl) codigoEl.value = (trigger.getAttribute('data-codigo') || '').toUpperCase();
                 if (nombreEl) nombreEl.value = trigger.getAttribute('data-nombre') || '';
-                if (tipoEl) tipoEl.value = trigger.getAttribute('data-tipo') || 'album';
+                if (caracEl) caracEl.value = trigger.getAttribute('data-caracteristica') || '';
                 if (descEl) descEl.value = trigger.getAttribute('data-descripcion') || '';
             } else {
                 if (form && form.getAttribute('data-create-url')) form.action = form.getAttribute('data-create-url');
-                if (titleEl) titleEl.textContent = 'Nueva Ubicación';
-                if (actionEl) actionEl.value = 'create';
+                if (titleEl) titleEl.textContent = 'Nuevo Álbum';
                 if (idEl) idEl.value = '';
-                if (codigoEl) codigoEl.value = '';
                 if (nombreEl) nombreEl.value = '';
-                if (tipoEl) tipoEl.value = 'album';
+                if (caracEl) caracEl.value = '';
                 if (descEl) descEl.value = '';
             }
         });
     }
 
-    const deleteUbicacionModal = document.getElementById('deleteUbicacionModal');
-    if (deleteUbicacionModal) {
-        deleteUbicacionModal.addEventListener('show.bs.modal', (event) => {
+    const deleteAlbumModal = document.getElementById('deleteAlbumModal');
+    if (deleteAlbumModal) {
+        deleteAlbumModal.addEventListener('show.bs.modal', (event) => {
             const trigger = event.relatedTarget;
             if (!trigger) return;
 
             const id = trigger.getAttribute('data-id') || '';
-            const codigo = trigger.getAttribute('data-codigo') || '';
             const nombre = trigger.getAttribute('data-nombre') || '';
-            const variedades = parseInt(trigger.getAttribute('data-variedades') || '0', 10);
+            const registros = parseInt(trigger.getAttribute('data-registros') || '0', 10);
 
-            const idEl = document.getElementById('deleteUbicacionId');
-            const nombreEl = document.getElementById('deleteUbicacionNombre');
-            const warningEl = document.getElementById('deleteUbicacionWarning');
-            const submitBtn = document.getElementById('deleteUbicacionSubmitBtn');
+            const idEl = document.getElementById('deleteAlbumId');
+            const nombreEl = document.getElementById('deleteAlbumNombre');
+            const warningEl = document.getElementById('deleteAlbumWarning');
+            const submitBtn = document.getElementById('deleteAlbumSubmitBtn');
 
             if (idEl) idEl.value = id;
-            if (nombreEl) nombreEl.textContent = `${codigo} - ${nombre}`;
+            if (nombreEl) nombreEl.textContent = nombre;
 
             if (warningEl && submitBtn) {
-                if (variedades > 0) {
-                    warningEl.textContent = `Esta ubicación tiene ${variedades} variedad(es) de monedas asignada(s) y no podrá eliminarse mientras contenga registros.`;
+                if (registros > 0) {
+                    warningEl.textContent = `Este álbum contiene ${registros} registro(s) de monedas y no puede eliminarse hasta moverlas o quitarlas.`;
                     warningEl.classList.remove('d-none');
                     submitBtn.disabled = true;
                 } else {
@@ -508,63 +473,7 @@ function initUbicacionesModals() {
     }
 }
 
-/**
- * Asistente de Código Único y vista previa de imágenes para el formulario de Monedas.
- */
-function initMonedasHelpers() {
-    const suggestBtn = document.getElementById('btnSugerirCodigo');
-    if (suggestBtn) {
-        suggestBtn.addEventListener('click', () => {
-            const paisSelect = document.getElementById('pais_id');
-            const anioInput = document.getElementById('anio');
-            const denomInput = document.getElementById('denominacion');
-            const codigoInput = document.getElementById('codigo_unico');
-            if (!codigoInput) return;
-
-            let iso = 'MON';
-            if (paisSelect && paisSelect.selectedIndex > 0) {
-                const opt = paisSelect.options[paisSelect.selectedIndex];
-                const rawIso = (opt.getAttribute('data-iso') || '').trim().toUpperCase();
-                if (rawIso !== '') {
-                    iso = rawIso;
-                } else {
-                    iso = opt.textContent
-                        .normalize('NFD')
-                        .replace(/[\u0300-\u036f]/g, '')
-                        .replace(/[^A-Za-z]/g, '')
-                        .slice(0, 3)
-                        .toUpperCase() || 'MON';
-                }
-            }
-
-            const anio = anioInput && anioInput.value.trim() !== ''
-                ? anioInput.value.trim().replace(/[^0-9-]/g, '')
-                : String(new Date().getFullYear());
-
-            let denomCode = '00';
-            if (denomInput && denomInput.value.trim() !== '') {
-                const clean = denomInput.value
-                    .normalize('NFD')
-                    .replace(/[\u0300-\u036f]/g, '')
-                    .toUpperCase()
-                    .trim();
-                const parts = clean.split(/\s+/).filter(Boolean);
-                if (parts.length >= 2) {
-                    const first = parts[0].replace(/[^A-Z0-9]/g, '').slice(0, 4);
-                    const second = parts[1].replace(/[^A-Z0-9]/g, '').slice(0, 1);
-                    denomCode = (first + second) || '00';
-                } else {
-                    denomCode = clean.replace(/[^A-Z0-9]/g, '').slice(0, 4) || '00';
-                }
-            }
-
-            codigoInput.value = `${iso}-${anio}-${denomCode}-01`.toUpperCase();
-            codigoInput.classList.remove('is-invalid');
-            codigoInput.focus();
-        });
-    }
-
-    // Vista previa de imágenes antes de guardar (validando formato y máx. 3 MB)
+function initImagePreviews() {
     document.querySelectorAll('input[type="file"][data-image-preview]').forEach((input) => {
         input.addEventListener('change', () => {
             const previewId = input.getAttribute('data-image-preview');
@@ -584,7 +493,6 @@ function initMonedasHelpers() {
                 alert('Formato no permitido. Selecciona una imagen JPG, PNG o WEBP.');
                 return;
             }
-
             if (file.size > maxBytes) {
                 input.value = '';
                 alert('La imagen excede el tamaño máximo permitido de 3 MB.');
@@ -597,61 +505,10 @@ function initMonedasHelpers() {
                     imgEl.src = e.target.result;
                     imgEl.classList.remove('d-none');
                 }
-                if (placeholderEl) {
-                    placeholderEl.classList.add('d-none');
-                }
+                if (placeholderEl) placeholderEl.classList.add('d-none');
             };
             reader.readAsDataURL(file);
         });
-    });
-}
-
-function initMovimientoModal() {
-    const movModal = document.getElementById('movimientoModal');
-    if (!movModal) return;
-
-    const tipoSelect = document.getElementById('movTipo');
-    const dirGroup = document.getElementById('movAjusteDireccionGroup');
-
-    const toggleAjusteDir = () => {
-        if (!tipoSelect || !dirGroup) return;
-        dirGroup.classList.toggle('d-none', tipoSelect.value !== 'ajuste');
-    };
-
-    if (tipoSelect) {
-        tipoSelect.addEventListener('change', toggleAjusteDir);
-    }
-
-    movModal.addEventListener('show.bs.modal', (event) => {
-        const trigger = event.relatedTarget;
-        if (!trigger) return;
-
-        const form = movModal.querySelector('form');
-        const alertEl = form ? form.querySelector('[data-form-alert]') : null;
-        if (form) form.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
-        if (alertEl) alertEl.innerHTML = '';
-
-        const actionUrl = trigger.getAttribute('data-action-url');
-        if (form && actionUrl) form.action = actionUrl;
-
-        const idEl = document.getElementById('movMonedaId');
-        const tituloEl = document.getElementById('movMonedaTitulo');
-        const stockEl = document.getElementById('movStockActual');
-        const repEl = document.getElementById('movRepActual');
-        const cantInput = document.getElementById('movCantidad');
-        const repInput = document.getElementById('movRepetidas');
-        const obsInput = document.getElementById('movObservacion');
-
-        if (idEl) idEl.value = trigger.getAttribute('data-moneda-id') || '';
-        if (tituloEl) tituloEl.textContent = trigger.getAttribute('data-moneda-titulo') || '';
-        if (stockEl) stockEl.textContent = trigger.getAttribute('data-cantidad') || '0';
-        if (repEl) repEl.textContent = trigger.getAttribute('data-repetidas') || '0';
-        if (tipoSelect) tipoSelect.value = 'entrada';
-        if (cantInput) cantInput.value = '1';
-        if (repInput) repInput.value = '';
-        if (obsInput) obsInput.value = '';
-
-        toggleAjusteDir();
     });
 }
 
@@ -667,10 +524,7 @@ function initDeleteMonedaModal() {
         const actionUrl = trigger.getAttribute('data-action-url');
         if (form && actionUrl) form.action = actionUrl;
 
-        const idEl = document.getElementById('deleteMonedaId');
         const tituloEl = document.getElementById('deleteMonedaTitulo');
-
-        if (idEl) idEl.value = trigger.getAttribute('data-id') || '';
         if (tituloEl) tituloEl.textContent = trigger.getAttribute('data-titulo') || '';
     });
 }
@@ -696,9 +550,6 @@ function initLightbox() {
     });
 }
 
-/**
- * Filtros (texto + rol + estado) y modales del módulo de Gestión de Usuarios.
- */
 function initUsuariosTableAndModals() {
     const searchInput = document.querySelector('[data-users-search]');
     const roleFilter = document.querySelector('[data-users-role-filter]');
@@ -710,14 +561,14 @@ function initUsuariosTableAndModals() {
         const emptyRow = document.getElementById('usuariosEmptyRow');
 
         const applyUsersFilter = () => {
-            const q = searchInput.value.trim().toLowerCase();
+            const q = normalizeText(searchInput.value.trim());
             const role = roleFilter ? roleFilter.value : '';
             const status = statusFilter ? statusFilter.value : '';
             const rows = table.querySelectorAll('tbody tr[data-user-row]');
-
             let visible = 0;
+
             rows.forEach((row) => {
-                const text = row.getAttribute('data-filter-text') || '';
+                const text = normalizeText(row.getAttribute('data-filter-text') || '');
                 const rowRole = row.getAttribute('data-filter-role') || '';
                 const rowStatus = row.getAttribute('data-filter-status') || '';
 
@@ -795,9 +646,7 @@ function isValidEmail(email) {
 function renderClientAlert(container, messages) {
     if (!container) return;
 
-    const listItems = messages
-        .map((msg) => `<li>${escapeHtml(msg)}</li>`)
-        .join('');
+    const listItems = messages.map((msg) => `<li>${escapeHtml(msg)}</li>`).join('');
 
     container.innerHTML = `
         <div class="alert alert-danger alert-dismissible fade show small" role="alert">

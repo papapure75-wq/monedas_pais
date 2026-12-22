@@ -188,15 +188,16 @@ final class Usuario
 
     public function getStats(int $id): array
     {
-        $mStmt = $this->db->prepare('SELECT COUNT(*) FROM monedas WHERE usuario_id = :id');
-        $mStmt->execute([':id' => $id]);
-
-        $mvStmt = $this->db->prepare('SELECT COUNT(*) FROM movimientos WHERE usuario_id = :id');
-        $mvStmt->execute([':id' => $id]);
+        $stmt = $this->db->prepare(
+            'SELECT COUNT(*) AS monedas, COALESCE(SUM(cantidad), 0) AS piezas
+             FROM monedas WHERE usuario_id = :id'
+        );
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch();
 
         return [
-            'monedas'     => (int) $mStmt->fetchColumn(),
-            'movimientos' => (int) $mvStmt->fetchColumn(),
+            'monedas' => (int) ($row['monedas'] ?? 0),
+            'piezas'  => (int) ($row['piezas'] ?? 0),
         ];
     }
 }

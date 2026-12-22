@@ -227,11 +227,11 @@ final class UsuarioController extends Controller
         $stats = $usuarioModel->getStats((int) $currentUser['id']);
 
         $this->view('usuarios/perfil', [
-            'pageTitle'      => 'Mi Perfil',
-            'activePage'     => 'perfil',
-            'perfil'         => $perfil,
-            'misMonedas'     => $stats['monedas'],
-            'misMovimientos' => $stats['movimientos'],
+            'pageTitle'  => 'Mi Perfil',
+            'activePage' => 'perfil',
+            'perfil'     => $perfil,
+            'misMonedas' => $stats['monedas'],
+            'misPiezas'  => $stats['piezas'],
         ], 'main');
     }
 

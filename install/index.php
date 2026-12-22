@@ -504,7 +504,7 @@ $stepsMeta = [
                         <?php else: ?>
                             <div class="p-3 rounded-3 bg-light border mb-4 small">
                                 <div class="fw-semibold text-success mb-1"><i class="bi bi-check2-circle me-1"></i>Archivo <code>config/db.local.php</code> listo</div>
-                                <div class="text-muted">Las tablas <code>roles</code>, <code>usuarios</code>, <code>paises</code>, <code>ubicaciones</code>, <code>monedas</code> y <code>movimientos</code> están operativas.</div>
+                                <div class="text-muted">Las tablas <code>roles</code>, <code>usuarios</code>, <code>paises</code>, <code>albumes</code> y <code>monedas</code> están operativas.</div>
                             </div>
                             <div class="d-flex justify-content-end">
                                 <a href="<?= e(url('install/index.php?step=4')) ?>" class="btn btn-dark px-4">

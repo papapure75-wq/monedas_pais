@@ -1,24 +1,15 @@
 <?php
 declare(strict_types=1);
 
+use App\Controllers\MonedaController;
 use App\Core\Auth;
-use App\Core\Database;
 use App\Core\Url;
-
-$coinImageUrl = static function (?string $filename): ?string {
-    if ($filename === null || $filename === '') {
-        return null;
-    }
-    $safe = basename($filename);
-    $path = Database::rootPath() . '/uploads/monedas/' . $safe;
-    return is_file($path) ? Url::file('uploads/monedas/' . rawurlencode($safe)) : null;
-};
 ?>
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
         <h1 class="h3 fw-bold text-dark mb-1">¡Hola, <?= Url::e($user['name']) ?>!</h1>
-        <p class="text-muted mb-0">Resumen general de tu inventario numismático y ubicaciones registradas.</p>
+        <p class="text-muted mb-0">Resumen general de tu colección personal de monedas del mundo.</p>
     </div>
     <div class="d-flex align-items-center gap-2">
         <?php if (Auth::can('monedas.crear')): ?>
@@ -32,7 +23,7 @@ $coinImageUrl = static function (?string $filename): ?string {
     </div>
 </div>
 
-<!-- Tarjetas KPI -->
+<!-- 4 Tarjetas KPI -->
 <div class="row g-3 g-lg-4 mb-4">
     <div class="col-12 col-sm-6 col-xl-3">
         <div class="card kpi-card shadow-sm h-100">
@@ -40,7 +31,7 @@ $coinImageUrl = static function (?string $filename): ?string {
                 <div>
                     <div class="text-muted small fw-semibold text-uppercase mb-1">Total de Monedas</div>
                     <div class="h2 fw-bold text-dark mb-0"><?= number_format((int) $kpis['total_monedas'], 0, ',', '.') ?></div>
-                    <small class="text-muted">Suma de existencias</small>
+                    <small class="text-muted">Suma total de piezas</small>
                 </div>
                 <div class="kpi-icon kpi-icon-amber"><i class="bi bi-coin"></i></div>
             </div>
@@ -51,11 +42,11 @@ $coinImageUrl = static function (?string $filename): ?string {
         <div class="card kpi-card shadow-sm h-100">
             <div class="card-body p-4 d-flex align-items-center justify-content-between">
                 <div>
-                    <div class="text-muted small fw-semibold text-uppercase mb-1">Variedades Únicas</div>
-                    <div class="h2 fw-bold text-dark mb-0"><?= number_format((int) $kpis['variedades_unicas'], 0, ',', '.') ?></div>
-                    <small class="text-muted">Registros catalogados</small>
+                    <div class="text-muted small fw-semibold text-uppercase mb-1">Países en tu Colección</div>
+                    <div class="h2 fw-bold text-dark mb-0"><?= number_format((int) $kpis['paises_en_coleccion'], 0, ',', '.') ?></div>
+                    <small class="text-muted">Países distintos</small>
                 </div>
-                <div class="kpi-icon kpi-icon-blue"><i class="bi bi-collection"></i></div>
+                <div class="kpi-icon kpi-icon-blue"><i class="bi bi-globe-americas"></i></div>
             </div>
         </div>
     </div>
@@ -64,9 +55,9 @@ $coinImageUrl = static function (?string $filename): ?string {
         <div class="card kpi-card shadow-sm h-100">
             <div class="card-body p-4 d-flex align-items-center justify-content-between">
                 <div>
-                    <div class="text-muted small fw-semibold text-uppercase mb-1">Repetidas Disponibles</div>
-                    <div class="h2 fw-bold text-dark mb-0"><?= number_format((int) $kpis['repetidas_disponibles'], 0, ',', '.') ?></div>
-                    <small class="text-muted">Listas para canje o venta</small>
+                    <div class="text-muted small fw-semibold text-uppercase mb-1">Monedas Repetidas</div>
+                    <div class="h2 fw-bold text-dark mb-0"><?= number_format((int) $kpis['monedas_repetidas'], 0, ',', '.') ?></div>
+                    <small class="text-muted">Listas para intercambio</small>
                 </div>
                 <div class="kpi-icon kpi-icon-emerald"><i class="bi bi-arrow-left-right"></i></div>
             </div>
@@ -77,11 +68,11 @@ $coinImageUrl = static function (?string $filename): ?string {
         <div class="card kpi-card shadow-sm h-100">
             <div class="card-body p-4 d-flex align-items-center justify-content-between">
                 <div>
-                    <div class="text-muted small fw-semibold text-uppercase mb-1">Ubicaciones Registradas</div>
-                    <div class="h2 fw-bold text-dark mb-0"><?= number_format((int) $kpis['ubicaciones_count'], 0, ',', '.') ?></div>
-                    <small class="text-muted">Álbumes, cajas y tubos</small>
+                    <div class="text-muted small fw-semibold text-uppercase mb-1">Álbumes Creados</div>
+                    <div class="h2 fw-bold text-dark mb-0"><?= number_format((int) $kpis['albumes_creados'], 0, ',', '.') ?></div>
+                    <small class="text-muted">Carpetas organizadas</small>
                 </div>
-                <div class="kpi-icon kpi-icon-slate"><i class="bi bi-box-seam"></i></div>
+                <div class="kpi-icon kpi-icon-slate"><i class="bi bi-journal-bookmark"></i></div>
             </div>
         </div>
     </div>
@@ -106,21 +97,19 @@ $coinImageUrl = static function (?string $filename): ?string {
             <thead class="table-light">
                 <tr>
                     <th class="ps-4" style="width: 60px;">Foto</th>
-                    <th>Código</th>
                     <th>País</th>
                     <th>Denominación / Año</th>
-                    <th class="text-center">Estado</th>
+                    <th>Álbum</th>
                     <th class="text-center">Cant. / Rep.</th>
-                    <th>Ubicación</th>
                     <th class="text-end pe-4">Ficha</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if ($ultimasMonedas === []): ?>
                     <tr>
-                        <td colspan="8" class="text-center py-5 text-muted">
+                        <td colspan="6" class="text-center py-5 text-muted">
                             <i class="bi bi-coin fs-2 d-block mb-2 opacity-50"></i>
-                            Aún no has registrado monedas en el inventario.
+                            Aún no has registrado monedas en tu colección.
                             <?php if (Auth::can('monedas.crear')): ?>
                             <div class="mt-2">
                                 <a href="<?= Url::e(Url::to('/monedas/crear')) ?>" class="btn btn-sm btn-dark">
@@ -132,43 +121,34 @@ $coinImageUrl = static function (?string $filename): ?string {
                     </tr>
                 <?php else: ?>
                     <?php foreach ($ultimasMonedas as $m): ?>
-                        <?php
-                        $thumbUrl = $coinImageUrl($m['imagen_anverso']);
-                        $consMeta = $conservaciones[$m['conservacion']] ?? $conservaciones['MBC'];
-                        ?>
+                        <?php $thumbUrl = MonedaController::imageUrl($m['imagen_anverso']); ?>
                         <tr>
                             <td class="ps-4">
                                 <?php if ($thumbUrl !== null): ?>
-                                    <img src="<?= Url::e($thumbUrl) ?>" alt="<?= Url::e($m['codigo_unico']) ?>" class="coin-thumb rounded-3 border">
+                                    <img src="<?= Url::e($thumbUrl) ?>" alt="<?= Url::e($m['denominacion']) ?>" class="coin-thumb rounded-3 border">
                                 <?php else: ?>
                                     <div class="coin-thumb-placeholder rounded-3 border d-flex align-items-center justify-content-center">
                                         <i class="bi bi-coin text-muted"></i>
                                     </div>
                                 <?php endif; ?>
                             </td>
-                            <td>
-                                <a href="<?= Url::e(Url::to('/monedas/ver/' . (int) $m['id'])) ?>" class="badge text-bg-dark font-monospace text-decoration-none">
-                                    <?= Url::e($m['codigo_unico']) ?>
-                                </a>
-                            </td>
                             <td class="small fw-semibold"><?= Url::e($m['pais_nombre']) ?></td>
                             <td class="small">
                                 <span class="fw-semibold text-dark"><?= Url::e($m['denominacion']) ?></span>
-                                <span class="text-muted"> &middot; <?= (int) $m['anio'] ?></span>
+                                <?= $m['anio'] !== null ? '<span class="text-muted"> &middot; ' . (int) $m['anio'] . '</span>' : '' ?>
                             </td>
-                            <td class="text-center">
-                                <span class="badge rounded-pill <?= Url::e($consMeta['badge']) ?>"><?= Url::e($consMeta['short']) ?></span>
+                            <td class="small">
+                                <?php if (!empty($m['album_nombre'])): ?>
+                                    <a href="<?= Url::e(Url::to('/albumes/ver/' . (int) $m['album_id'])) ?>" class="badge text-bg-light border text-dark text-decoration-none">
+                                        <?= Url::e($m['album_nombre']) ?>
+                                    </a>
+                                <?php else: ?>
+                                    <span class="text-muted">&mdash;</span>
+                                <?php endif; ?>
                             </td>
                             <td class="text-center small">
                                 <strong><?= (int) $m['cantidad'] ?></strong>
                                 <span class="text-muted">/ <?= (int) $m['repetidas'] ?> rep.</span>
-                            </td>
-                            <td class="small">
-                                <?php if (!empty($m['ubicacion_codigo'])): ?>
-                                    <span class="badge text-bg-light border text-dark font-monospace"><?= Url::e($m['ubicacion_codigo']) ?></span>
-                                <?php else: ?>
-                                    <span class="text-muted">&mdash;</span>
-                                <?php endif; ?>
                             </td>
                             <td class="text-end pe-4">
                                 <a href="<?= Url::e(Url::to('/monedas/ver/' . (int) $m['id'])) ?>" class="btn btn-sm btn-outline-primary">
@@ -183,42 +163,39 @@ $coinImageUrl = static function (?string $filename): ?string {
     </div>
 </div>
 
-<!-- Resumen compacto por País y por Ubicación -->
+<!-- Resúmenes compactos Por Álbum y Por País -->
 <div class="row g-4 mt-1">
     <div class="col-12 col-xl-6">
         <div class="card border-0 shadow-sm rounded-4 h-100">
             <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
-                <h2 class="h6 fw-bold mb-0"><i class="bi bi-globe-americas me-2 text-primary"></i>Resumen por País</h2>
-                <?php if (Auth::can('planillas.ver')): ?>
-                <a href="<?= Url::e(Url::to('/planillas')) ?>" class="btn btn-sm btn-outline-primary">
-                    <i class="bi bi-file-earmark-spreadsheet me-1"></i>Ver Planilla Completa
-                </a>
-                <?php endif; ?>
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-journal-bookmark me-2 text-warning"></i>Resumen por Álbum</h2>
+                <a href="<?= Url::e(Url::to('/albumes')) ?>" class="btn btn-sm btn-outline-primary">Ver Álbumes</a>
             </div>
             <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th class="ps-4">País</th>
-                            <th class="text-end">Variedades</th>
+                            <th class="ps-4">Álbum</th>
+                            <th class="text-end">Registros</th>
                             <th class="text-end">Piezas</th>
-                            <th class="text-end pe-4">Valor Est.</th>
+                            <th class="text-end pe-4">Repetidas</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if ($resumenPaises === []): ?>
-                            <tr><td colspan="4" class="text-center py-4 text-muted small">Sin monedas registradas por país todavía.</td></tr>
+                        <?php if ($resumenAlbumes === []): ?>
+                            <tr><td colspan="4" class="text-center py-4 text-muted small">Sin álbumes creados todavía.</td></tr>
                         <?php else: ?>
-                            <?php foreach ($resumenPaises as $rp): ?>
+                            <?php foreach ($resumenAlbumes as $ra): ?>
                                 <tr>
-                                    <td class="ps-4 small fw-semibold">
-                                        <a href="<?= Url::e(Url::to('/planillas?pais_id=' . (int) $rp['id'])) ?>" class="text-decoration-none text-dark">
-                                            <?= Url::e($rp['nombre']) ?>
+                                    <td class="ps-4 small">
+                                        <a href="<?= Url::e(Url::to('/albumes/ver/' . (int) $ra['id'])) ?>" class="text-decoration-none text-dark fw-semibold">
+                                            <?= Url::e($ra['nombre']) ?>
                                         </a>
+                                        <span class="text-muted d-block" style="font-size: 0.72rem;"><?= Url::e($ra['caracteristica']) ?></span>
                                     </td>
-                                    <td class="text-end small"><?= number_format((int) $rp['variedades'], 0, ',', '.') ?></td>
-                                    <td class="text-end small fw-semibold"><?= number_format((int) $rp['piezas'], 0, ',', '.') ?></td>
-                                    <td class="text-end pe-4 small text-nowrap">$<?= number_format((float) $rp['valor_total'], 2, ',', '.') ?></td>
+                                    <td class="text-end small"><?= number_format((int) $ra['registros'], 0, ',', '.') ?></td>
+                                    <td class="text-end small fw-semibold"><?= number_format((int) $ra['piezas'], 0, ',', '.') ?></td>
+                                    <td class="text-end pe-4 small text-success"><?= number_format((int) $ra['repetidas'], 0, ',', '.') ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php endif; ?>
@@ -231,10 +208,10 @@ $coinImageUrl = static function (?string $filename): ?string {
     <div class="col-12 col-xl-6">
         <div class="card border-0 shadow-sm rounded-4 h-100">
             <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
-                <h2 class="h6 fw-bold mb-0"><i class="bi bi-box-seam me-2 text-success"></i>Resumen por Ubicación</h2>
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-globe-americas me-2 text-primary"></i>Resumen por País</h2>
                 <?php if (Auth::can('planillas.ver')): ?>
                 <a href="<?= Url::e(Url::to('/planillas')) ?>" class="btn btn-sm btn-outline-primary">
-                    <i class="bi bi-file-earmark-spreadsheet me-1"></i>Ver Planilla Completa
+                    <i class="bi bi-file-earmark-spreadsheet me-1"></i>Ver Planilla
                 </a>
                 <?php endif; ?>
             </div>
@@ -242,27 +219,26 @@ $coinImageUrl = static function (?string $filename): ?string {
                 <table class="table table-sm table-hover align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th class="ps-4">Ubicación</th>
-                            <th class="text-end">Variedades</th>
+                            <th class="ps-4">País</th>
+                            <th class="text-end">Registros</th>
                             <th class="text-end">Piezas</th>
-                            <th class="text-end pe-4">Valor Est.</th>
+                            <th class="text-end pe-4">Repetidas</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if ($resumenUbicaciones === []): ?>
-                            <tr><td colspan="4" class="text-center py-4 text-muted small">Sin ubicaciones registradas todavía.</td></tr>
+                        <?php if ($resumenPaises === []): ?>
+                            <tr><td colspan="4" class="text-center py-4 text-muted small">Sin monedas registradas por país todavía.</td></tr>
                         <?php else: ?>
-                            <?php foreach ($resumenUbicaciones as $ru): ?>
+                            <?php foreach ($resumenPaises as $rp): ?>
                                 <tr>
-                                    <td class="ps-4 small">
-                                        <a href="<?= Url::e(Url::to('/planillas?ubicacion_id=' . (int) $ru['id'])) ?>" class="text-decoration-none text-dark">
-                                            <span class="badge text-bg-light border text-dark font-monospace me-1"><?= Url::e($ru['codigo']) ?></span>
-                                            <span class="fw-semibold"><?= Url::e($ru['nombre']) ?></span>
+                                    <td class="ps-4 small fw-semibold">
+                                        <a href="<?= Url::e(Url::to('/monedas?pais_id=' . (int) $rp['id'])) ?>" class="text-decoration-none text-dark">
+                                            <?= Url::e($rp['nombre']) ?>
                                         </a>
                                     </td>
-                                    <td class="text-end small"><?= number_format((int) $ru['variedades'], 0, ',', '.') ?></td>
-                                    <td class="text-end small fw-semibold"><?= number_format((int) $ru['piezas'], 0, ',', '.') ?></td>
-                                    <td class="text-end pe-4 small text-nowrap">$<?= number_format((float) $ru['valor_total'], 2, ',', '.') ?></td>
+                                    <td class="text-end small"><?= number_format((int) $rp['registros'], 0, ',', '.') ?></td>
+                                    <td class="text-end small fw-semibold"><?= number_format((int) $rp['piezas'], 0, ',', '.') ?></td>
+                                    <td class="text-end pe-4 small text-success"><?= number_format((int) $rp['repetidas'], 0, ',', '.') ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         <?php endif; ?>

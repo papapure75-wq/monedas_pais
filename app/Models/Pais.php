@@ -25,11 +25,13 @@ final class Pais
 
     public function allWithCoinCount(): array
     {
-        $sql = 'SELECT p.id, p.nombre, p.codigo_iso, COUNT(m.id) AS total_monedas
+        $sql = 'SELECT p.id, p.nombre, p.codigo_iso,
+                       COUNT(m.id) AS total_monedas,
+                       COALESCE(SUM(m.cantidad), 0) AS total_piezas
                 FROM paises p
                 LEFT JOIN monedas m ON m.pais_id = p.id
                 GROUP BY p.id, p.nombre, p.codigo_iso
-                ORDER BY p.nombre ASC';
+                ORDER BY (COUNT(m.id) > 0) DESC, p.nombre ASC';
         return $this->db->query($sql)->fetchAll();
     }
 

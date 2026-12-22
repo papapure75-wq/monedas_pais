@@ -34,8 +34,8 @@ use App\Core\Url;
                     </div>
                     <div class="col-6">
                         <div class="p-3 rounded-3 bg-light border">
-                            <div class="h4 fw-bold text-dark mb-0"><?= number_format($misMovimientos, 0, ',', '.') ?></div>
-                            <div class="small text-muted">Movimientos</div>
+                            <div class="h4 fw-bold text-dark mb-0"><?= number_format($misPiezas, 0, ',', '.') ?></div>
+                            <div class="small text-muted">Piezas totales</div>
                         </div>
                     </div>
                 </div>

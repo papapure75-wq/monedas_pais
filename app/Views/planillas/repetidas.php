@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-use App\Controllers\PlanillaController;
 use App\Core\Url;
 
 require __DIR__ . '/_nav.php';
@@ -13,7 +12,7 @@ require __DIR__ . '/_nav.php';
             <?php if (!Url::usePrettyUrls()): ?><input type="hidden" name="route" value="/planillas/repetidas"><?php endif; ?>
 
             <div class="col-12 col-md-5">
-                <label for="fPaisRep" class="form-label small fw-semibold mb-1">País / Emisor</label>
+                <label for="fPaisRep" class="form-label small fw-semibold mb-1">País</label>
                 <select id="fPaisRep" name="pais_id" class="form-select form-select-sm">
                     <option value="">Todos los países</option>
                     <?php foreach ($paises as $p): ?>
@@ -22,16 +21,16 @@ require __DIR__ . '/_nav.php';
                 </select>
             </div>
             <div class="col-12 col-md-5">
-                <label for="fUbiRep" class="form-label small fw-semibold mb-1">Ubicación</label>
-                <select id="fUbiRep" name="ubicacion_id" class="form-select form-select-sm">
-                    <option value="">Todas las ubicaciones</option>
-                    <?php foreach ($ubicaciones as $u): ?>
-                        <option value="<?= (int) $u['id'] ?>" <?= $filtros['ubicacion_id'] === (int) $u['id'] ? 'selected' : '' ?>><?= Url::e($u['codigo']) ?> &mdash; <?= Url::e($u['nombre']) ?></option>
+                <label for="fAlbumRep" class="form-label small fw-semibold mb-1">Álbum</label>
+                <select id="fAlbumRep" name="album_id" class="form-select form-select-sm">
+                    <option value="">Todos los álbumes</option>
+                    <?php foreach ($albumes as $a): ?>
+                        <option value="<?= (int) $a['id'] ?>" <?= $filtros['album_id'] === (int) $a['id'] ? 'selected' : '' ?>><?= Url::e($a['nombre']) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>
             <div class="col-12 col-md-2 d-flex justify-content-end gap-2">
-                <?php if ($filtros['pais_id'] > 0 || $filtros['ubicacion_id'] > 0): ?>
+                <?php if ($filtros['pais_id'] > 0 || $filtros['album_id'] > 0): ?>
                     <a href="<?= Url::e(Url::to('/planillas/repetidas')) ?>" class="btn btn-sm btn-outline-secondary" title="Limpiar"><i class="bi bi-x-circle"></i></a>
                 <?php endif; ?>
                 <button type="submit" class="btn btn-sm btn-primary w-100"><i class="bi bi-funnel me-1"></i>Filtrar</button>
@@ -45,28 +44,28 @@ require __DIR__ . '/_nav.php';
         <table class="table table-sm table-bordered table-hover align-middle mb-0 planilla-table">
             <thead class="table-light">
                 <tr>
-                    <th>Código</th><th>País</th><th>Denominación</th><th class="text-center">Año</th>
-                    <th>Variedad</th><th class="text-center">Est.</th><th class="text-end">Cant. Repetida</th>
-                    <th>Ubicación Exacta</th><th class="text-end">Val. Unit.</th><th class="text-end">Val. Total Rep.</th>
+                    <th>País</th>
+                    <th>Álbum</th>
+                    <th>Denominación</th>
+                    <th class="text-center" style="width: 75px;">Año</th>
+                    <th class="text-end" style="width: 110px;">Repetidas</th>
+                    <th class="text-end" style="width: 100px;">Cant. Total</th>
+                    <th>Descripción</th>
                 </tr>
             </thead>
             <tbody>
                 <?php if ($rows === []): ?>
-                    <tr><td colspan="10" class="text-center py-5 text-muted">No existen monedas con repetidas disponibles.</td></tr>
+                    <tr><td colspan="7" class="text-center py-5 text-muted">No existen monedas con repetidas disponibles.</td></tr>
                 <?php else: ?>
                     <?php foreach ($rows as $r): ?>
-                        <?php $consMeta = $conservaciones[$r['conservacion']] ?? $conservaciones['MBC']; ?>
                         <tr>
-                            <td class="font-monospace fw-semibold text-nowrap"><a href="<?= Url::e(Url::to('/monedas/ver/' . (int) $r['id'])) ?>" class="text-decoration-none text-dark"><?= Url::e($r['codigo_unico']) ?></a></td>
-                            <td><?= Url::e($r['pais_nombre']) ?></td>
-                            <td><?= Url::e($r['denominacion']) ?></td>
-                            <td class="text-center"><?= (int) $r['anio'] ?></td>
-                            <td><?= Url::e($r['variedad']) ?></td>
-                            <td class="text-center"><span class="badge <?= Url::e($consMeta['badge']) ?>"><?= Url::e($consMeta['short']) ?></span></td>
+                            <td class="fw-semibold"><?= Url::e($r['pais_nombre']) ?></td>
+                            <td><?= !empty($r['album_nombre']) ? Url::e($r['album_nombre']) : '<span class="text-muted">Sin álbum</span>' ?></td>
+                            <td><a href="<?= Url::e(Url::to('/monedas/ver/' . (int) $r['id'])) ?>" class="text-decoration-none text-dark fw-semibold"><?= Url::e($r['denominacion']) ?></a></td>
+                            <td class="text-center"><?= $r['anio'] !== null ? (int) $r['anio'] : '&mdash;' ?></td>
                             <td class="text-end fw-bold text-success"><?= number_format((int) $r['repetidas'], 0, ',', '.') ?></td>
-                            <td class="text-nowrap"><?= Url::e(PlanillaController::formatUbicacion($r['ubicacion_codigo'], $r['posicion_exacta'])) ?></td>
-                            <td class="text-end text-nowrap">$<?= number_format((float) $r['valor_estimado'], 2, ',', '.') ?></td>
-                            <td class="text-end fw-semibold text-nowrap">$<?= number_format((float) $r['valor_total_repetidas'], 2, ',', '.') ?></td>
+                            <td class="text-end"><?= number_format((int) $r['cantidad'], 0, ',', '.') ?></td>
+                            <td class="small"><?= Url::e($r['descripcion'] ?? '') ?></td>
                         </tr>
                     <?php endforeach; ?>
                 <?php endif; ?>
@@ -74,10 +73,9 @@ require __DIR__ . '/_nav.php';
             <?php if ($rows !== []): ?>
             <tfoot class="table-light fw-bold">
                 <tr>
-                    <td colspan="6" class="text-end">TOTALES (<?= number_format($totalVariedadesRep, 0, ',', '.') ?> variedad<?= $totalVariedadesRep === 1 ? '' : 'es' ?>):</td>
+                    <td colspan="4" class="text-end">TOTALES (<?= number_format($totalRegistrosRep, 0, ',', '.') ?> registro<?= $totalRegistrosRep === 1 ? '' : 's' ?>):</td>
                     <td class="text-end text-success"><?= number_format($totalPiezasRep, 0, ',', '.') ?></td>
-                    <td colspan="2" class="text-end">Valor Total en Repetidas:</td>
-                    <td class="text-end text-nowrap">$<?= number_format($totalValorRep, 2, ',', '.') ?></td>
+                    <td colspan="2"></td>
                 </tr>
             </tfoot>
             <?php endif; ?>

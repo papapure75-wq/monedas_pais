@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
+use App\Controllers\AlbumController;
 use App\Controllers\AuthController;
 use App\Controllers\DashboardController;
 use App\Controllers\MonedaController;
 use App\Controllers\PaisController;
 use App\Controllers\PlanillaController;
-use App\Controllers\UbicacionController;
 use App\Controllers\UsuarioController;
 use App\Core\Router;
 
@@ -23,19 +23,20 @@ $router->post('/logout', [AuthController::class, 'logout']);
 $router->get('/register-admin', [AuthController::class, 'showRegisterAdmin']);
 $router->post('/register-admin', [AuthController::class, 'registerAdmin']);
 
-// Países / Emisores
+// Álbumes
+$router->get('/albumes', [AlbumController::class, 'index']);
+$router->get('/albumes/ver/{id}', [AlbumController::class, 'show']);
+$router->post('/albumes/crear', [AlbumController::class, 'store']);
+$router->post('/albumes/editar', [AlbumController::class, 'update']);
+$router->post('/albumes/eliminar', [AlbumController::class, 'delete']);
+
+// Países
 $router->get('/paises', [PaisController::class, 'index']);
 $router->post('/paises/crear', [PaisController::class, 'store']);
 $router->post('/paises/editar', [PaisController::class, 'update']);
 $router->post('/paises/eliminar', [PaisController::class, 'delete']);
 
-// Ubicaciones Físicas
-$router->get('/ubicaciones', [UbicacionController::class, 'index']);
-$router->post('/ubicaciones/crear', [UbicacionController::class, 'store']);
-$router->post('/ubicaciones/editar', [UbicacionController::class, 'update']);
-$router->post('/ubicaciones/eliminar', [UbicacionController::class, 'delete']);
-
-// Inventario de Monedas y Movimientos
+// Inventario de Monedas
 $router->get('/monedas', [MonedaController::class, 'index']);
 $router->get('/monedas/crear', [MonedaController::class, 'create']);
 $router->post('/monedas/crear', [MonedaController::class, 'store']);
@@ -43,13 +44,11 @@ $router->get('/monedas/editar/{id}', [MonedaController::class, 'edit']);
 $router->post('/monedas/editar/{id}', [MonedaController::class, 'update']);
 $router->get('/monedas/ver/{id}', [MonedaController::class, 'show']);
 $router->post('/monedas/eliminar/{id}', [MonedaController::class, 'delete']);
-$router->post('/monedas/movimiento/{id}', [MonedaController::class, 'registerMovement']);
 
 // Planillas y Reportes
 $router->get('/planillas', [PlanillaController::class, 'index']);
-$router->get('/planillas/variedades', [PlanillaController::class, 'variedades']);
+$router->get('/planillas/albumes', [PlanillaController::class, 'albumes']);
 $router->get('/planillas/repetidas', [PlanillaController::class, 'repetidas']);
-$router->get('/planillas/movimientos', [PlanillaController::class, 'movimientos']);
 $router->get('/planillas/exportar', [PlanillaController::class, 'exportar']);
 
 // Gestión de Usuarios (solo admin) y Mi Perfil

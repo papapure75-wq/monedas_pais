@@ -19,14 +19,13 @@ final class DashboardController extends Controller
         $monedaModel = new Moneda();
 
         $this->view('dashboard/index', [
-            'pageTitle'          => 'Dashboard',
-            'activePage'         => 'dashboard',
-            'user'               => Auth::currentUser(),
-            'kpis'               => $monedaModel->kpis(),
-            'ultimasMonedas'     => $monedaModel->latest(5),
-            'resumenPaises'      => $monedaModel->summaryByPais(8),
-            'resumenUbicaciones' => $monedaModel->summaryByUbicacion(8),
-            'conservaciones'     => Moneda::conservacionCatalogo(),
+            'pageTitle'      => 'Dashboard',
+            'activePage'     => 'dashboard',
+            'user'           => Auth::currentUser(),
+            'kpis'           => $monedaModel->kpis(),
+            'ultimasMonedas' => $monedaModel->latest(5),
+            'resumenAlbumes' => $monedaModel->summaryByAlbum(8),
+            'resumenPaises'  => $monedaModel->summaryByPais(8),
         ], 'main');
     }
 }

@@ -51,7 +51,6 @@ final class Auth
                 'monedas.crear'       => false,
                 'monedas.editar'      => false,
                 'monedas.eliminar'    => false,
-                'movimientos.crear'   => false,
                 'catalogos.gestionar' => false,
                 'usuarios.gestionar'  => false,
             ],

@@ -43,6 +43,11 @@ $renderSidebarNav = static function (string $activePage): void {
                     <i class="bi bi-collection"></i><span>Inventario de Monedas</span>
                 </a>
             </li>
+            <li class="nav-item">
+                <a href="<?= Url::e(Url::to('/albumes')) ?>" class="nav-link sidebar-link d-flex align-items-center gap-2 <?= $activePage === 'albumes' ? 'active' : '' ?>">
+                    <i class="bi bi-journal-bookmark"></i><span>Álbumes</span>
+                </a>
+            </li>
             <?php endif; ?>
 
             <?php if (Auth::can('planillas.ver')): ?>
@@ -54,11 +59,6 @@ $renderSidebarNav = static function (string $activePage): void {
             <?php endif; ?>
 
             <?php if (Auth::can('catalogos.gestionar')): ?>
-            <li class="nav-item">
-                <a href="<?= Url::e(Url::to('/ubicaciones')) ?>" class="nav-link sidebar-link d-flex align-items-center gap-2 <?= $activePage === 'ubicaciones' ? 'active' : '' ?>">
-                    <i class="bi bi-box-seam"></i><span>Ubicaciones</span>
-                </a>
-            </li>
             <li class="nav-item">
                 <a href="<?= Url::e(Url::to('/paises')) ?>" class="nav-link sidebar-link d-flex align-items-center gap-2 <?= $activePage === 'paises' ? 'active' : '' ?>">
                     <i class="bi bi-globe-americas"></i><span>Países</span>
