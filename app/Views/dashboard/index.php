@@ -15,11 +15,11 @@ foreach ($resumenPaises as $rp) {
 }
 ?>
 
-<!-- Banner de bienvenida azul marino + acento dorado -->
-<div class="cs-hero-banner p-4 p-lg-4 mb-4 text-white">
+<!-- Banner de bienvenida editorial azul marino + destello dorado -->
+<div class="cs-hero-banner py-3 px-4 py-lg-4 px-lg-4 mb-4 text-white">
     <div class="row align-items-center g-3 position-relative" style="z-index: 1;">
         <div class="col-12 col-lg-7">
-            <span class="badge badge-cs-gold mb-2" style="background: rgba(197, 160, 89, 0.2); color: #E6C885;">
+            <span class="badge mb-2" style="background: rgba(197, 160, 89, 0.16); color: #E6C885; border: 1px solid rgba(197, 160, 89, 0.3); font-weight: 600;">
                 <i class="bi bi-stars me-1"></i><?= Url::e(APP_NAME) ?> &middot; <?= Url::e(ucfirst($user['role'])) ?>
             </span>
             <h1 class="h2 fw-bold text-white mb-1">¡Hola, <?= Url::e($user['name']) ?>!</h1>
@@ -28,29 +28,29 @@ foreach ($resumenPaises as $rp) {
             </p>
         </div>
         <div class="col-12 col-lg-5 d-flex flex-wrap justify-content-lg-end gap-2">
-            <?php if (Auth::can('monedas.crear')): ?>
-                <a href="<?= Url::e(Url::to('/monedas/crear')) ?>" class="btn btn-cs-gold btn-sm px-3 py-2">
-                    <i class="bi bi-plus-lg me-1"></i>Agregar Moneda
+            <?php if (Auth::can('monedas.ver')): ?>
+                <a href="<?= Url::e(Url::to('/monedas')) ?>" class="btn btn-cs-glass btn-sm px-3 py-2">
+                    <i class="bi bi-collection me-1 text-warning"></i>Explorar Inventario
+                </a>
+                <a href="<?= Url::e(Url::to('/albumes')) ?>" class="btn btn-cs-glass btn-sm px-3 py-2">
+                    <i class="bi bi-journal-bookmark me-1 text-warning"></i>Mis Álbumes
                 </a>
             <?php endif; ?>
-            <a href="<?= Url::e(Url::to('/albumes')) ?>" class="btn btn-outline-light btn-sm px-3 py-2">
-                <i class="bi bi-journal-bookmark me-1"></i>Álbumes
-            </a>
             <?php if (Auth::can('planillas.ver')): ?>
-                <a href="<?= Url::e(Url::to('/planillas')) ?>" class="btn btn-outline-light btn-sm px-3 py-2">
-                    <i class="bi bi-file-earmark-spreadsheet me-1"></i>Ver Planillas
+                <a href="<?= Url::e(Url::to('/planillas')) ?>" class="btn btn-cs-glass btn-sm px-3 py-2">
+                    <i class="bi bi-file-earmark-spreadsheet me-1 text-warning"></i>Planillas
                 </a>
             <?php endif; ?>
         </div>
     </div>
 </div>
 
-<!-- 4 Tarjetas KPI con animación count-up -->
+<!-- 4 Tarjetas KPI editoriales -->
 <div class="row g-3 g-lg-4 mb-4">
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="kpi-card kpi-gold p-4 h-100 d-flex align-items-center justify-content-between">
+        <div class="kpi-card p-4 h-100 d-flex align-items-center justify-content-between">
             <div>
-                <div class="text-muted small fw-semibold text-uppercase mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">Total de Monedas</div>
+                <div class="text-muted small fw-semibold text-uppercase mb-1" style="font-size: 0.7rem; letter-spacing: 0.06em;">Total de Monedas</div>
                 <div class="kpi-value" data-countup="<?= (int) $kpis['total_monedas'] ?>">0</div>
                 <small class="text-muted">Suma total de piezas</small>
             </div>
@@ -61,7 +61,7 @@ foreach ($resumenPaises as $rp) {
     <div class="col-12 col-sm-6 col-xl-3">
         <div class="kpi-card p-4 h-100 d-flex align-items-center justify-content-between">
             <div>
-                <div class="text-muted small fw-semibold text-uppercase mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">Países en Colección</div>
+                <div class="text-muted small fw-semibold text-uppercase mb-1" style="font-size: 0.7rem; letter-spacing: 0.06em;">Países en Colección</div>
                 <div class="kpi-value" data-countup="<?= (int) $kpis['paises_en_coleccion'] ?>">0</div>
                 <small class="text-muted">Países distintos</small>
             </div>
@@ -70,9 +70,9 @@ foreach ($resumenPaises as $rp) {
     </div>
 
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="kpi-card kpi-gold p-4 h-100 d-flex align-items-center justify-content-between">
+        <div class="kpi-card p-4 h-100 d-flex align-items-center justify-content-between">
             <div>
-                <div class="text-muted small fw-semibold text-uppercase mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">Monedas Repetidas</div>
+                <div class="text-muted small fw-semibold text-uppercase mb-1" style="font-size: 0.7rem; letter-spacing: 0.06em;">Monedas Repetidas</div>
                 <div class="kpi-value" data-countup="<?= (int) $kpis['monedas_repetidas'] ?>">0</div>
                 <small class="text-muted">Listas para intercambio</small>
             </div>
@@ -83,7 +83,7 @@ foreach ($resumenPaises as $rp) {
     <div class="col-12 col-sm-6 col-xl-3">
         <div class="kpi-card p-4 h-100 d-flex align-items-center justify-content-between">
             <div>
-                <div class="text-muted small fw-semibold text-uppercase mb-1" style="font-size: 0.72rem; letter-spacing: 0.05em;">Álbumes Creados</div>
+                <div class="text-muted small fw-semibold text-uppercase mb-1" style="font-size: 0.7rem; letter-spacing: 0.06em;">Álbumes Creados</div>
                 <div class="kpi-value" data-countup="<?= (int) $kpis['albumes_creados'] ?>">0</div>
                 <small class="text-muted">Carpetas organizadas</small>
             </div>
@@ -94,18 +94,13 @@ foreach ($resumenPaises as $rp) {
 
 <!-- Últimas 5 monedas registradas -->
 <div class="cs-card overflow-hidden mb-4">
-    <div class="bg-white border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <h2 class="h5 fw-bold mb-0 cs-serif" style="color: var(--cs-navy);">
-            <i class="bi bi-clock-history me-2" style="color: var(--cs-gold);"></i>Últimas monedas registradas
+    <div class="bg-white border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-color: #EFF2F7 !important;">
+        <h2 class="h6 fw-semibold mb-0 text-navy d-flex align-items-center gap-2">
+            <i class="bi bi-clock-history text-gold"></i><span>Últimas monedas registradas</span>
         </h2>
-        <div class="d-flex gap-2">
-            <a href="<?= Url::e(Url::to('/monedas')) ?>" class="btn btn-sm btn-cs-outline-navy">Ver inventario</a>
-            <?php if (Auth::can('monedas.crear')): ?>
-            <a href="<?= Url::e(Url::to('/monedas/crear')) ?>" class="btn btn-sm btn-cs-gold">
-                <i class="bi bi-plus-lg me-1"></i>Nueva Moneda
-            </a>
-            <?php endif; ?>
-        </div>
+        <a href="<?= Url::e(Url::to('/monedas')) ?>" class="small fw-semibold text-navy text-decoration-none d-inline-flex align-items-center gap-1">
+            <span>Ver todo</span><i class="bi bi-arrow-right"></i>
+        </a>
     </div>
 
     <div class="table-responsive">
@@ -192,11 +187,11 @@ foreach ($resumenPaises as $rp) {
 <div class="row g-4">
     <div class="col-12 col-xl-6">
         <div class="cs-card overflow-hidden h-100">
-            <div class="bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
-                <h2 class="h6 fw-bold mb-0 cs-serif" style="color: var(--cs-navy);">
-                    <i class="bi bi-journal-bookmark me-2" style="color: var(--cs-gold);"></i>Resumen por Álbum
+            <div class="bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center" style="border-color: #EFF2F7 !important;">
+                <h2 class="h6 fw-semibold mb-0 text-navy d-flex align-items-center gap-2">
+                    <i class="bi bi-journal-bookmark text-gold"></i><span>Resumen por Álbum</span>
                 </h2>
-                <a href="<?= Url::e(Url::to('/albumes')) ?>" class="btn btn-sm btn-cs-outline-navy">Ver Álbumes</a>
+                <a href="<?= Url::e(Url::to('/albumes')) ?>" class="small fw-semibold text-navy text-decoration-none">Ver Álbumes &rarr;</a>
             </div>
             <div class="p-3 px-4">
                 <?php if ($resumenAlbumes === []): ?>
@@ -228,12 +223,12 @@ foreach ($resumenPaises as $rp) {
 
     <div class="col-12 col-xl-6">
         <div class="cs-card overflow-hidden h-100">
-            <div class="bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
-                <h2 class="h6 fw-bold mb-0 cs-serif" style="color: var(--cs-navy);">
-                    <i class="bi bi-globe-americas me-2" style="color: var(--cs-gold);"></i>Resumen por País
+            <div class="bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center" style="border-color: #EFF2F7 !important;">
+                <h2 class="h6 fw-semibold mb-0 text-navy d-flex align-items-center gap-2">
+                    <i class="bi bi-globe-americas text-gold"></i><span>Resumen por País</span>
                 </h2>
                 <?php if (Auth::can('planillas.ver')): ?>
-                <a href="<?= Url::e(Url::to('/planillas')) ?>" class="btn btn-sm btn-cs-outline-navy">Ver Planillas</a>
+                <a href="<?= Url::e(Url::to('/planillas')) ?>" class="small fw-semibold text-navy text-decoration-none">Ver Planillas &rarr;</a>
                 <?php endif; ?>
             </div>
             <div class="p-3 px-4">

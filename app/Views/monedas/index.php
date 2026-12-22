@@ -12,6 +12,14 @@ $buildPageUrl = static function (int $targetPage) use ($queryParams): string {
     return Url::to('/monedas?' . http_build_query($query));
 };
 
+$buildRemoveFilterUrl = static function (string $keyToRemove) use ($queryParams): string {
+    $remaining = $queryParams;
+    unset($remaining[$keyToRemove]);
+    return $remaining !== []
+        ? Url::to('/monedas?' . http_build_query($remaining))
+        : Url::to('/monedas');
+};
+
 // Etiquetas legibles para los chips de filtros activos
 $paisNameById = [];
 foreach ($paises as $p) {
@@ -64,95 +72,106 @@ if ($totalPages > 1) {
     </div>
 </div>
 
-<!-- Barra de filtros compacta -->
-<div class="cs-card mb-3">
-    <div class="card-body p-3">
-        <form method="GET" action="<?= Url::e(Url::to('/monedas')) ?>" class="row g-2 align-items-end">
-            <?php if (!Url::usePrettyUrls()): ?>
-                <input type="hidden" name="route" value="/monedas">
-            <?php endif; ?>
-            <?php if ($orden !== 'recientes'): ?>
-                <input type="hidden" name="orden" value="<?= Url::e($orden) ?>">
-            <?php endif; ?>
-            <?php if ($perPage !== 25): ?>
-                <input type="hidden" name="per_page" value="<?= $perPage ?>">
-            <?php endif; ?>
+<!-- Barra de filtros minimalista alineada -->
+<div class="cs-filter-card mb-3">
+    <form method="GET" action="<?= Url::e(Url::to('/monedas')) ?>" class="row g-2 align-items-end">
+        <?php if (!Url::usePrettyUrls()): ?>
+            <input type="hidden" name="route" value="/monedas">
+        <?php endif; ?>
+        <?php if ($orden !== 'recientes'): ?>
+            <input type="hidden" name="orden" value="<?= Url::e($orden) ?>">
+        <?php endif; ?>
+        <?php if ($perPage !== 25): ?>
+            <input type="hidden" name="per_page" value="<?= $perPage ?>">
+        <?php endif; ?>
 
-            <div class="col-12 col-lg-4">
-                <label for="filterQ" class="form-label small fw-semibold text-navy mb-1">Buscar</label>
-                <div class="input-group input-group-sm">
-                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                    <input type="search" id="filterQ" name="q" class="form-control border-start-0" value="<?= Url::e($filters['q']) ?>" placeholder="País, denominación, año, álbum o descripción...">
+        <div class="col-12 col-lg-4">
+            <label for="filterQ" class="form-label small fw-semibold text-navy mb-1">Buscar</label>
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                <input type="search" id="filterQ" name="q" class="form-control border-start-0" value="<?= Url::e($filters['q']) ?>" placeholder="País, denominación, año, álbum o nota...">
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <label for="filterPais" class="form-label small fw-semibold text-navy mb-1">País</label>
+            <select id="filterPais" name="pais_id" class="form-select js-select-pais" data-placeholder="Todos los países..." data-allow-clear="true">
+                <option value="">Todos los países</option>
+                <?php foreach ($paises as $p): ?>
+                    <option
+                        value="<?= (int) $p['id'] ?>"
+                        data-iso="<?= Url::e($p['codigo_iso'] ?? '') ?>"
+                        <?= $filters['pais_id'] === (int) $p['id'] ? 'selected' : '' ?>
+                    >
+                        <?= Url::e($p['nombre']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-2">
+            <label for="filterAlbum" class="form-label small fw-semibold text-navy mb-1">Álbum</label>
+            <select id="filterAlbum" name="album_id" class="form-select js-select-album" data-placeholder="Todos los álbumes..." data-allow-clear="true">
+                <option value="">Todos los álbumes</option>
+                <?php foreach ($albumes as $a): ?>
+                    <option value="<?= (int) $a['id'] ?>" <?= $filters['album_id'] === (int) $a['id'] ? 'selected' : '' ?>>
+                        <?= Url::e($a['nombre']) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+
+        <div class="col-6 col-sm-6 col-lg-1">
+            <label for="filterAnio" class="form-label small fw-semibold text-navy mb-1">Año</label>
+            <input type="number" id="filterAnio" name="anio" class="form-control cs-tabular" value="<?= Url::e($filters['anio']) ?>" placeholder="1998">
+        </div>
+
+        <div class="col-6 col-sm-6 col-lg-2 d-grid">
+            <button type="submit" class="btn btn-cs-navy btn-filter-submit">
+                <i class="bi bi-funnel me-1"></i>Filtrar
+            </button>
+        </div>
+
+        <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 mt-1 border-top" style="border-color: #EFF2F7 !important;">
+            <div class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="filterRepetidas" name="solo_repetidas" value="1" <?= $filters['solo_repetidas'] ? 'checked' : '' ?>>
+                <label class="form-check-label small fw-medium text-navy" for="filterRepetidas">Solo con repetidas disponibles</label>
+            </div>
+
+            <?php if ($hasActiveFilters): ?>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <?php if ($filters['q'] !== ''): ?>
+                        <a href="<?= Url::e($buildRemoveFilterUrl('q')) ?>" class="badge badge-cs-navy rounded-pill px-2 py-1 cs-chip-remove" title="Quitar filtro de texto">
+                            <span>“<?= Url::e($filters['q']) ?>”</span><i class="bi bi-x"></i>
+                        </a>
+                    <?php endif; ?>
+                    <?php if ($filters['pais_id'] > 0 && isset($paisNameById[$filters['pais_id']])): ?>
+                        <a href="<?= Url::e($buildRemoveFilterUrl('pais_id')) ?>" class="badge badge-cs-gold rounded-pill px-2 py-1 cs-chip-remove" title="Quitar filtro de país">
+                            <span><?= Url::e($paisNameById[$filters['pais_id']]) ?></span><i class="bi bi-x"></i>
+                        </a>
+                    <?php endif; ?>
+                    <?php if ($filters['album_id'] > 0 && isset($albumNameById[$filters['album_id']])): ?>
+                        <a href="<?= Url::e($buildRemoveFilterUrl('album_id')) ?>" class="badge badge-cs-gold rounded-pill px-2 py-1 cs-chip-remove" title="Quitar filtro de álbum">
+                            <span><?= Url::e($albumNameById[$filters['album_id']]) ?></span><i class="bi bi-x"></i>
+                        </a>
+                    <?php endif; ?>
+                    <?php if ($filters['anio'] !== ''): ?>
+                        <a href="<?= Url::e($buildRemoveFilterUrl('anio')) ?>" class="badge badge-cs-navy rounded-pill px-2 py-1 cs-chip-remove" title="Quitar filtro de año">
+                            <span>Año <?= Url::e($filters['anio']) ?></span><i class="bi bi-x"></i>
+                        </a>
+                    <?php endif; ?>
+                    <?php if ($filters['solo_repetidas']): ?>
+                        <a href="<?= Url::e($buildRemoveFilterUrl('solo_repetidas')) ?>" class="badge badge-cs-gold rounded-pill px-2 py-1 cs-chip-remove" title="Quitar filtro de repetidas">
+                            <span>Repetidas</span><i class="bi bi-x"></i>
+                        </a>
+                    <?php endif; ?>
+                    <a href="<?= Url::e(Url::to('/monedas')) ?>" class="small text-muted text-decoration-none ms-1">
+                        <i class="bi bi-x-circle me-1"></i>Limpiar filtros
+                    </a>
                 </div>
-            </div>
-
-            <div class="col-12 col-sm-6 col-lg-3">
-                <label for="filterPais" class="form-label small fw-semibold text-navy mb-1">País</label>
-                <div class="d-flex gap-1">
-                    <input type="search" class="form-control form-control-sm" style="max-width: 110px;" placeholder="Filtrar..." data-select-search="filterPais" aria-label="Filtrar lista de países">
-                    <select id="filterPais" name="pais_id" class="form-select form-select-sm">
-                        <option value="">Todos</option>
-                        <?php foreach ($paises as $p): ?>
-                            <option value="<?= (int) $p['id'] ?>" <?= $filters['pais_id'] === (int) $p['id'] ? 'selected' : '' ?>>
-                                <?= Url::e($p['nombre']) ?><?= !empty($p['codigo_iso']) ? ' (' . Url::e($p['codigo_iso']) . ')' : '' ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-            </div>
-
-            <div class="col-12 col-sm-6 col-lg-2">
-                <label for="filterAlbum" class="form-label small fw-semibold text-navy mb-1">Álbum</label>
-                <select id="filterAlbum" name="album_id" class="form-select form-select-sm">
-                    <option value="">Todos los álbumes</option>
-                    <?php foreach ($albumes as $a): ?>
-                        <option value="<?= (int) $a['id'] ?>" <?= $filters['album_id'] === (int) $a['id'] ? 'selected' : '' ?>>
-                            <?= Url::e($a['nombre']) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-
-            <div class="col-6 col-sm-4 col-lg-1">
-                <label for="filterAnio" class="form-label small fw-semibold text-navy mb-1">Año</label>
-                <input type="number" id="filterAnio" name="anio" class="form-control form-control-sm" value="<?= Url::e($filters['anio']) ?>" placeholder="1998">
-            </div>
-
-            <div class="col-6 col-sm-8 col-lg-2 d-flex align-items-center justify-content-end gap-2">
-                <?php if ($hasActiveFilters): ?>
-                    <a href="<?= Url::e(Url::to('/monedas')) ?>" class="btn btn-sm btn-cs-outline-navy" title="Limpiar filtros"><i class="bi bi-x-lg"></i></a>
-                <?php endif; ?>
-                <button type="submit" class="btn btn-sm btn-cs-navy flex-grow-1 flex-lg-grow-0 px-3"><i class="bi bi-funnel me-1"></i>Filtrar</button>
-            </div>
-
-            <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 pt-1">
-                <div class="form-check form-switch m-0">
-                    <input class="form-check-input" type="checkbox" role="switch" id="filterRepetidas" name="solo_repetidas" value="1" <?= $filters['solo_repetidas'] ? 'checked' : '' ?>>
-                    <label class="form-check-label small fw-semibold text-navy" for="filterRepetidas">Solo con repetidas disponibles</label>
-                </div>
-
-                <?php if ($hasActiveFilters): ?>
-                    <div class="d-flex flex-wrap align-items-center gap-1">
-                        <?php if ($filters['q'] !== ''): ?>
-                            <span class="badge badge-cs-navy rounded-pill px-2 py-1">“<?= Url::e($filters['q']) ?>”</span>
-                        <?php endif; ?>
-                        <?php if ($filters['pais_id'] > 0 && isset($paisNameById[$filters['pais_id']])): ?>
-                            <span class="badge badge-cs-gold rounded-pill px-2 py-1"><?= Url::e($paisNameById[$filters['pais_id']]) ?></span>
-                        <?php endif; ?>
-                        <?php if ($filters['album_id'] > 0 && isset($albumNameById[$filters['album_id']])): ?>
-                            <span class="badge badge-cs-gold rounded-pill px-2 py-1"><?= Url::e($albumNameById[$filters['album_id']]) ?></span>
-                        <?php endif; ?>
-                        <?php if ($filters['anio'] !== ''): ?>
-                            <span class="badge badge-cs-navy rounded-pill px-2 py-1">Año <?= Url::e($filters['anio']) ?></span>
-                        <?php endif; ?>
-                        <?php if ($filters['solo_repetidas']): ?>
-                            <span class="badge rounded-pill badge-cs-gold px-2 py-1">Repetidas</span>
-                        <?php endif; ?>
-                    </div>
-                <?php endif; ?>
-            </div>
-        </form>
-    </div>
+            <?php endif; ?>
+        </div>
+    </form>
 </div>
 
 <!-- Barra de resultados: conteo + Ordenar por + Mostrar 25/50/100 -->

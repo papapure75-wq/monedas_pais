@@ -6,37 +6,37 @@ use App\Core\Url;
 require __DIR__ . '/_nav.php';
 ?>
 
-<div class="cs-card mb-4 no-print">
-    <div class="card-body p-3 p-lg-4">
-        <form method="GET" action="<?= Url::e(Url::to('/planillas/albumes')) ?>" class="row g-3 align-items-end">
-            <?php if (!Url::usePrettyUrls()): ?><input type="hidden" name="route" value="/planillas/albumes"><?php endif; ?>
+<div class="cs-filter-card mb-4 no-print">
+    <form method="GET" action="<?= Url::e(Url::to('/planillas/albumes')) ?>" class="row g-2 align-items-end">
+        <?php if (!Url::usePrettyUrls()): ?><input type="hidden" name="route" value="/planillas/albumes"><?php endif; ?>
 
-            <div class="col-12 col-md-4">
-                <label for="fAlbumG" class="form-label small fw-semibold text-navy mb-1">Álbum</label>
-                <select id="fAlbumG" name="album_id" class="form-select form-select-sm">
-                    <option value="">Todos los álbumes</option>
-                    <?php foreach ($albumes as $a): ?>
-                        <option value="<?= (int) $a['id'] ?>" <?= $filtros['album_id'] === (int) $a['id'] ? 'selected' : '' ?>><?= Url::e($a['nombre']) ?></option>
-                    <?php endforeach; ?>
-                </select>
+        <div class="col-12 col-md-5">
+            <label for="fAlbumG" class="form-label small fw-semibold text-navy mb-1">Álbum</label>
+            <select id="fAlbumG" name="album_id" class="form-select js-select-album" data-placeholder="Todos los álbumes..." data-allow-clear="true">
+                <option value="">Todos los álbumes</option>
+                <?php foreach ($albumes as $a): ?>
+                    <option value="<?= (int) $a['id'] ?>" <?= $filtros['album_id'] === (int) $a['id'] ? 'selected' : '' ?>><?= Url::e($a['nombre']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="col-12 col-md-5">
+            <label for="fPaisG" class="form-label small fw-semibold text-navy mb-1">País</label>
+            <select id="fPaisG" name="pais_id" class="form-select js-select-pais" data-placeholder="Todos los países..." data-allow-clear="true">
+                <option value="">Todos los países</option>
+                <?php foreach ($paises as $p): ?>
+                    <option value="<?= (int) $p['id'] ?>" data-iso="<?= Url::e($p['codigo_iso'] ?? '') ?>" <?= $filtros['pais_id'] === (int) $p['id'] ? 'selected' : '' ?>><?= Url::e($p['nombre']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="col-12 col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-cs-navy btn-filter-submit w-100"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+        </div>
+        <?php if ($filtrosResumen !== []): ?>
+            <div class="col-12 text-end pt-1">
+                <a href="<?= Url::e(Url::to('/planillas/albumes')) ?>" class="small text-muted text-decoration-none"><i class="bi bi-x-circle me-1"></i>Limpiar filtros</a>
             </div>
-            <div class="col-12 col-md-4">
-                <label for="fPaisG" class="form-label small fw-semibold text-navy mb-1">País</label>
-                <select id="fPaisG" name="pais_id" class="form-select form-select-sm">
-                    <option value="">Todos los países</option>
-                    <?php foreach ($paises as $p): ?>
-                        <option value="<?= (int) $p['id'] ?>" <?= $filtros['pais_id'] === (int) $p['id'] ? 'selected' : '' ?>><?= Url::e($p['nombre']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="col-12 col-md-4 d-flex justify-content-end gap-2">
-                <?php if ($filtrosResumen !== []): ?>
-                    <a href="<?= Url::e(Url::to('/planillas/albumes')) ?>" class="btn btn-sm btn-cs-outline-navy"><i class="bi bi-x-circle me-1"></i>Limpiar</a>
-                <?php endif; ?>
-                <button type="submit" class="btn btn-sm btn-cs-navy px-3"><i class="bi bi-funnel me-1"></i>Filtrar</button>
-            </div>
-        </form>
-    </div>
+        <?php endif; ?>
+    </form>
 </div>
 
 <?php if ($grupos === []): ?>

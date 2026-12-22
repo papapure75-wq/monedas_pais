@@ -6,53 +6,53 @@ use App\Core\Url;
 require __DIR__ . '/_nav.php';
 ?>
 
-<div class="cs-card mb-4 no-print">
-    <div class="card-body p-3 p-lg-4">
-        <form method="GET" action="<?= Url::e(Url::to('/planillas')) ?>" class="row g-3 align-items-end">
-            <?php if (!Url::usePrettyUrls()): ?><input type="hidden" name="route" value="/planillas"><?php endif; ?>
+<div class="cs-filter-card mb-4 no-print">
+    <form method="GET" action="<?= Url::e(Url::to('/planillas')) ?>" class="row g-2 align-items-end">
+        <?php if (!Url::usePrettyUrls()): ?><input type="hidden" name="route" value="/planillas"><?php endif; ?>
 
-            <div class="col-12 col-lg-3">
-                <label for="fQ" class="form-label small fw-semibold text-navy mb-1">Buscar en descripción / texto</label>
-                <input type="search" id="fQ" name="q" class="form-control form-control-sm" value="<?= Url::e($filtros['q']) ?>" placeholder="Ej. página 4, conmemorativa...">
+        <div class="col-12 col-lg-4">
+            <label for="fQ" class="form-label small fw-semibold text-navy mb-1">Buscar en descripción / texto</label>
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                <input type="search" id="fQ" name="q" class="form-control border-start-0" value="<?= Url::e($filtros['q']) ?>" placeholder="Ej. página 4, conmemorativa...">
             </div>
-            <div class="col-12 col-sm-6 col-lg-3">
-                <label for="fPais" class="form-label small fw-semibold text-navy mb-1">País</label>
-                <input type="search" class="form-control form-control-sm mb-1" placeholder="Filtrar país..." data-select-search="fPais">
-                <select id="fPais" name="pais_id" class="form-select form-select-sm">
-                    <option value="">Todos los países</option>
-                    <?php foreach ($paises as $p): ?>
-                        <option value="<?= (int) $p['id'] ?>" <?= $filtros['pais_id'] === (int) $p['id'] ? 'selected' : '' ?>><?= Url::e($p['nombre']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="col-12 col-sm-6 col-lg-3">
-                <label for="fAlbum" class="form-label small fw-semibold text-navy mb-1">Álbum</label>
-                <select id="fAlbum" name="album_id" class="form-select form-select-sm">
-                    <option value="">Todos los álbumes</option>
-                    <?php foreach ($albumes as $a): ?>
-                        <option value="<?= (int) $a['id'] ?>" <?= $filtros['album_id'] === (int) $a['id'] ? 'selected' : '' ?>><?= Url::e($a['nombre']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="col-12 col-sm-6 col-lg-3">
-                <label for="fAnio" class="form-label small fw-semibold text-navy mb-1">Año</label>
-                <input type="number" id="fAnio" name="anio" class="form-control form-control-sm" value="<?= Url::e($filtros['anio']) ?>" placeholder="Ej. 1998">
-            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <label for="fPais" class="form-label small fw-semibold text-navy mb-1">País</label>
+            <select id="fPais" name="pais_id" class="form-select js-select-pais" data-placeholder="Todos los países..." data-allow-clear="true">
+                <option value="">Todos los países</option>
+                <?php foreach ($paises as $p): ?>
+                    <option value="<?= (int) $p['id'] ?>" data-iso="<?= Url::e($p['codigo_iso'] ?? '') ?>" <?= $filtros['pais_id'] === (int) $p['id'] ? 'selected' : '' ?>><?= Url::e($p['nombre']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-2">
+            <label for="fAlbum" class="form-label small fw-semibold text-navy mb-1">Álbum</label>
+            <select id="fAlbum" name="album_id" class="form-select js-select-album" data-placeholder="Todos los álbumes..." data-allow-clear="true">
+                <option value="">Todos los álbumes</option>
+                <?php foreach ($albumes as $a): ?>
+                    <option value="<?= (int) $a['id'] ?>" <?= $filtros['album_id'] === (int) $a['id'] ? 'selected' : '' ?>><?= Url::e($a['nombre']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="col-6 col-sm-6 col-lg-1">
+            <label for="fAnio" class="form-label small fw-semibold text-navy mb-1">Año</label>
+            <input type="number" id="fAnio" name="anio" class="form-control cs-tabular" value="<?= Url::e($filtros['anio']) ?>" placeholder="1998">
+        </div>
+        <div class="col-6 col-sm-6 col-lg-2 d-grid">
+            <button type="submit" class="btn btn-cs-navy btn-filter-submit"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+        </div>
 
-            <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 pt-1">
-                <div class="form-check form-switch m-0">
-                    <input class="form-check-input" type="checkbox" role="switch" id="fSoloRep" name="solo_repetidas" value="1" <?= $filtros['solo_repetidas'] ? 'checked' : '' ?>>
-                    <label class="form-check-label small fw-semibold text-navy" for="fSoloRep">Solo repetidas</label>
-                </div>
-                <div class="d-flex gap-2">
-                    <?php if ($filtrosResumen !== []): ?>
-                        <a href="<?= Url::e(Url::to('/planillas')) ?>" class="btn btn-sm btn-cs-outline-navy"><i class="bi bi-x-circle me-1"></i>Limpiar</a>
-                    <?php endif; ?>
-                    <button type="submit" class="btn btn-sm btn-cs-navy px-3"><i class="bi bi-funnel me-1"></i>Aplicar filtros</button>
-                </div>
+        <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 mt-1 border-top" style="border-color: #EFF2F7 !important;">
+            <div class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="fSoloRep" name="solo_repetidas" value="1" <?= $filtros['solo_repetidas'] ? 'checked' : '' ?>>
+                <label class="form-check-label small fw-medium text-navy" for="fSoloRep">Solo repetidas</label>
             </div>
-        </form>
-    </div>
+            <?php if ($filtrosResumen !== []): ?>
+                <a href="<?= Url::e(Url::to('/planillas')) ?>" class="small text-muted text-decoration-none"><i class="bi bi-x-circle me-1"></i>Limpiar filtros</a>
+            <?php endif; ?>
+        </div>
+    </form>
 </div>
 
 <div class="cs-card print-card overflow-hidden">

@@ -10,10 +10,12 @@
  */
 document.addEventListener('DOMContentLoaded', () => {
     initSidebarToggle();
+    initGlobalSearchShortcut();
     initToasts();
     initCountUp();
     initPasswordToggles();
     initUppercaseInputs();
+    initTomSelects();
     initSearchableSelects();
     initDenominacionAutofill();
     initFormValidation();
@@ -140,7 +142,10 @@ function initDenominacionAutofill() {
     if (!paisSelect || !valorInput || !unidadInput || !hintBox || !hintText || !applyBtn) return;
 
     const getSelectedCurrency = () => {
-        const opt = paisSelect.options[paisSelect.selectedIndex];
+        let opt = paisSelect.options[paisSelect.selectedIndex];
+        if ((!opt || opt.value !== paisSelect.value) && paisSelect.value) {
+            opt = Array.from(paisSelect.options).find((o) => o.value === paisSelect.value) || null;
+        }
         if (!opt || !opt.value) {
             return { moneda: '', simbolo: '', codigo: '' };
         }
@@ -1067,5 +1072,102 @@ function initConfirmModal() {
         formToSubmit.dataset.confirmed = '1';
         modal.hide();
         formToSubmit.submit();
+    });
+}
+
+/**
+ * Selector unificado con búsqueda integrada (Tom Select) para País y Álbum.
+ * Conserva data-simbolo / data-moneda / data-codigo-moneda y dispara 'change' para autorrelleno.
+ */
+function initTomSelects() {
+    if (typeof TomSelect === 'undefined') return;
+
+    document.querySelectorAll('select.js-select-pais, select.js-select-album').forEach((selectEl) => {
+        if (selectEl.tomselect) return;
+
+        const isPais = selectEl.classList.contains('js-select-pais');
+        const allowClear = selectEl.getAttribute('data-allow-clear') === 'true';
+        const placeholder = selectEl.getAttribute('data-placeholder') || 'Seleccionar...';
+
+        // Capturar metadatos ISO de los <option> originales antes de inicializar Tom Select
+        const isoMap = {};
+        Array.from(selectEl.options).forEach((opt) => {
+            if (opt.value) {
+                isoMap[opt.value] = (opt.getAttribute('data-iso') || '').trim();
+            }
+        });
+
+        const plugins = {};
+        if (allowClear) {
+            plugins.clear_button = { title: 'Limpiar selección' };
+        }
+
+        const ts = new TomSelect(selectEl, {
+            allowEmptyOption: true,
+            create: false,
+            maxOptions: 250,
+            placeholder,
+            plugins,
+            searchField: isPais ? ['text', 'iso'] : ['text'],
+            sortField: isPais ? [{ field: '$order' }] : [{ field: '$order' }],
+            onInitialize() {
+                if (isPais) {
+                    Object.keys(this.options).forEach((val) => {
+                        if (isoMap[val]) {
+                            this.options[val].iso = isoMap[val];
+                        }
+                    });
+                }
+            },
+            onChange() {
+                selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+            },
+            render: {
+                option(data, escape) {
+                    const iso = isPais && (data.iso || isoMap[data.value]) ? (data.iso || isoMap[data.value]) : '';
+                    const isoHtml = iso ? `<span class="ts-iso-pill">${escape(iso)}</span>` : '';
+                    return `<div><span class="text-truncate">${escape(data.text)}</span>${isoHtml}</div>`;
+                },
+                item(data, escape) {
+                    const iso = isPais && (data.iso || isoMap[data.value]) ? (data.iso || isoMap[data.value]) : '';
+                    const isoText = iso ? ` <span class="text-muted small">(${escape(iso)})</span>` : '';
+                    return `<div>${escape(data.text)}${isoText}</div>`;
+                },
+                no_results() {
+                    return '<div class="no-results p-2 text-muted small">No se encontraron coincidencias</div>';
+                },
+            },
+        });
+
+        // Sincronizar clase is-invalid si falla la validación del formulario
+        const form = selectEl.closest('form');
+        if (form) {
+            form.addEventListener('submit', () => {
+                if (selectEl.classList.contains('is-invalid')) {
+                    ts.wrapper.classList.add('is-invalid');
+                } else {
+                    ts.wrapper.classList.remove('is-invalid');
+                }
+            });
+        }
+    });
+}
+
+/**
+ * Atajo de teclado '/' para enfocar el buscador global de la barra superior.
+ */
+function initGlobalSearchShortcut() {
+    const input = document.getElementById('globalSearchInput');
+    if (!input) return;
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+        const tag = (event.target && event.target.tagName) ? event.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || (event.target && event.target.isContentEditable)) {
+            return;
+        }
+        event.preventDefault();
+        input.focus();
+        input.select();
     });
 }

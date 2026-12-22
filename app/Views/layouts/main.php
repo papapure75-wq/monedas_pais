@@ -131,6 +131,7 @@ $renderSidebarNav = static function (string $activePage) use ($assetVer, $curren
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
     <link href="<?= Url::e(Url::asset('css/styles.css?v=' . $assetVer)) ?>" rel="stylesheet">
 </head>
 <body class="app-body">
@@ -169,24 +170,26 @@ if (localStorage.getItem('cs_sidebar_collapsed') === '1') {
                     <img src="<?= Url::e(Url::asset('img/emblema-currensearch.png?v=' . $assetVer)) ?>" alt="<?= Url::e(APP_NAME) ?>" width="24" height="24" class="rounded-2">
                     <img src="<?= Url::e(Url::asset('img/logo-currensearch.png?v=' . $assetVer)) ?>" alt="<?= Url::e(APP_NAME) ?>" style="height: 17px; width: auto;">
                 </a>
-                <div class="d-none d-lg-block lh-sm ms-1">
-                    <div class="text-muted" style="font-size: 0.7rem;"><?= Url::e($breadcrumbGroup) ?></div>
-                    <div class="fw-bold text-dark small"><?= Url::e($pageTitle) ?></div>
+                <div class="d-none d-lg-flex flex-column justify-content-center ms-2 py-1">
+                    <span class="text-muted text-uppercase" style="font-size: 0.66rem; letter-spacing: 0.08em; line-height: 1.2;"><?= Url::e($breadcrumbGroup) ?></span>
+                    <span class="fw-semibold text-navy" style="font-size: 0.92rem; line-height: 1.3;"><?= Url::e($pageTitle) ?></span>
                 </div>
             </div>
 
-            <!-- Buscador global rápido -->
+            <!-- Buscador global rápido (command bar con atajo /) -->
             <?php if (Auth::can('monedas.ver')): ?>
             <form method="GET" action="<?= Url::e(Url::to('/monedas')) ?>" class="topbar-search position-relative d-none d-md-block mx-auto">
                 <?php if (!Url::usePrettyUrls()): ?><input type="hidden" name="route" value="/monedas"><?php endif; ?>
-                <i class="bi bi-search topbar-search-icon small"></i>
+                <i class="bi bi-search topbar-search-icon"></i>
                 <input
                     type="search"
+                    id="globalSearchInput"
                     name="q"
                     class="form-control form-control-sm"
                     placeholder="Buscar moneda, país, año o nota..."
                     aria-label="Buscador global de monedas"
                 >
+                <kbd class="topbar-search-kbd" title="Presiona / para buscar">/</kbd>
             </form>
             <?php endif; ?>
 
@@ -254,9 +257,9 @@ if (localStorage.getItem('cs_sidebar_collapsed') === '1') {
             <?= $content ?>
         </main>
 
-        <footer class="app-footer bg-white border-top py-3 px-3 px-lg-4 text-muted small d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <span>&copy; <?= date('Y') ?> <strong class="text-dark"><?= Url::e(APP_NAME) ?></strong> &mdash; <?= Url::e(APP_TAGLINE) ?></span>
-            <span class="badge badge-cs-gold"><?= Url::e(APP_NAME) ?></span>
+        <footer class="app-footer py-3 px-3 px-lg-4 text-muted small d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>&copy; <?= date('Y') ?> <strong class="text-navy fw-semibold"><?= Url::e(APP_NAME) ?></strong> &middot; <?= Url::e(APP_TAGLINE) ?></span>
+            <span class="text-uppercase" style="font-size: 0.68rem; letter-spacing: 0.1em; color: var(--cs-gold-dark);"><?= Url::e(APP_NAME) ?></span>
         </footer>
     </div>
 </div>
@@ -296,6 +299,7 @@ if (localStorage.getItem('cs_sidebar_collapsed') === '1') {
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
 <script src="<?= Url::e(Url::asset('js/app.js?v=' . $assetVer)) ?>"></script>
 </body>
 </html>

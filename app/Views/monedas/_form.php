@@ -32,33 +32,30 @@ $currentReversoUrl = $currentReversoUrl ?? null;
         </div>
         <div class="card-body p-4">
             <div class="row g-3">
-                <!-- País con buscador integrado en JS -->
+                <!-- País (Tom Select unificado con búsqueda por nombre o ISO) -->
                 <div class="col-12 col-md-6">
                     <label for="pais_id" class="form-label small fw-semibold text-navy">País <span class="text-danger">*</span></label>
-                    <div class="input-group input-group-sm mb-1">
-                        <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
-                        <input type="search" class="form-control" placeholder="Escribe para buscar entre los <?= count($paises) ?> países..." data-select-search="pais_id">
-                    </div>
-                    <select class="form-select" id="pais_id" name="pais_id" required>
-                        <option value="">&mdash; Selecciona un país &mdash;</option>
+                    <select class="form-select js-select-pais" id="pais_id" name="pais_id" data-placeholder="Busca o selecciona un país..." required>
+                        <option value="">Selecciona un país...</option>
                         <?php foreach ($paises as $p): ?>
                             <option
                                 value="<?= (int) $p['id'] ?>"
+                                data-iso="<?= Url::e($p['codigo_iso'] ?? '') ?>"
                                 data-moneda="<?= Url::e($p['moneda_oficial'] ?? '') ?>"
                                 data-simbolo="<?= Url::e($p['simbolo_moneda'] ?? '') ?>"
                                 data-codigo-moneda="<?= Url::e($p['codigo_moneda'] ?? '') ?>"
                                 <?= (int) $formData['pais_id'] === (int) $p['id'] ? 'selected' : '' ?>
                             >
-                                <?= Url::e($p['nombre']) ?><?= !empty($p['codigo_iso']) ? ' (' . Url::e($p['codigo_iso']) . ')' : '' ?>
+                                <?= Url::e($p['nombre']) ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
                 </div>
 
-                <!-- Álbum -->
+                <!-- Álbum (Tom Select unificado) -->
                 <div class="col-12 col-md-6">
                     <label for="album_id" class="form-label small fw-semibold text-navy">Álbum <span class="text-muted fw-normal">(opcional)</span></label>
-                    <select class="form-select mt-md-4" id="album_id" name="album_id">
+                    <select class="form-select js-select-album" id="album_id" name="album_id" data-placeholder="Sin álbum asignado..." data-allow-clear="true">
                         <option value="">Sin álbum asignado</option>
                         <?php foreach ($albumes as $a): ?>
                             <option value="<?= (int) $a['id'] ?>" <?= (string) $formData['album_id'] === (string) $a['id'] ? 'selected' : '' ?>>
