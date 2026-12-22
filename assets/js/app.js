@@ -9,6 +9,9 @@
  * - Vista previa de fotografías de monedas (JPG/PNG/WEBP máx. 3 MB).
  */
 document.addEventListener('DOMContentLoaded', () => {
+    initSidebarToggle();
+    initToasts();
+    initCountUp();
     initPasswordToggles();
     initUppercaseInputs();
     initSearchableSelects();
@@ -16,9 +19,13 @@ document.addEventListener('DOMContentLoaded', () => {
     initFormValidation();
     initPaisesTableAndModals();
     initAlbumesGridAndModals();
+    initMonedasViewToggle();
+    initDropzones();
     initImagePreviews();
+    initCoinShowcase();
     initDeleteMonedaModal();
     initLightbox();
+    initConfirmModal();
     initUsuariosTableAndModals();
 });
 
@@ -623,6 +630,10 @@ function initImagePreviews() {
                     imgEl.classList.remove('d-none');
                 }
                 if (placeholderEl) placeholderEl.classList.add('d-none');
+                const actionsEl = previewId
+                    ? document.querySelector(`[data-dropzone-actions="${previewId}"]`)
+                    : null;
+                if (actionsEl) actionsEl.classList.remove('d-none');
             };
             reader.readAsDataURL(file);
         });
@@ -781,4 +792,271 @@ function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
+}
+
+/**
+ * Colapsar / expandir sidebar en escritorio con persistencia en localStorage.
+ */
+function initSidebarToggle() {
+    const btn = document.getElementById('btnToggleSidebar');
+    if (!btn) return;
+
+    try {
+        if (localStorage.getItem('cs_sidebar_collapsed') === '1') {
+            document.body.classList.add('sidebar-collapsed');
+        }
+    } catch (_) {
+        // Ignorar si localStorage no está disponible
+    }
+
+    btn.addEventListener('click', () => {
+        const collapsed = document.body.classList.toggle('sidebar-collapsed');
+        try {
+            localStorage.setItem('cs_sidebar_collapsed', collapsed ? '1' : '0');
+        } catch (_) {
+            // Ignorar
+        }
+    });
+}
+
+/**
+ * Inicializar Bootstrap Toasts flotantes para mensajes flash.
+ */
+function initToasts() {
+    if (typeof bootstrap === 'undefined') return;
+    document.querySelectorAll('[data-cs-toast]').forEach((toastEl) => {
+        const toast = new bootstrap.Toast(toastEl);
+        toast.show();
+    });
+}
+
+/**
+ * Animación numérica count-up suave en tarjetas KPI del Dashboard.
+ */
+function initCountUp() {
+    const elements = document.querySelectorAll('[data-countup]');
+    if (elements.length === 0) return;
+
+    const duration = 550;
+    const formatNum = (n) => Math.round(n).toLocaleString('es-VE');
+
+    elements.forEach((el) => {
+        const target = parseInt(el.getAttribute('data-countup') || '0', 10);
+        if (Number.isNaN(target) || target <= 0) {
+            el.textContent = formatNum(0);
+            return;
+        }
+
+        const startTime = performance.now();
+        const step = (now) => {
+            const progress = Math.min((now - startTime) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            el.textContent = formatNum(target * eased);
+            if (progress < 1) {
+                requestAnimationFrame(step);
+            } else {
+                el.textContent = formatNum(target);
+            }
+        };
+        requestAnimationFrame(step);
+    });
+}
+
+/**
+ * Alternar entre Vista Galería y Vista Tabla en /monedas con persistencia.
+ */
+function initMonedasViewToggle() {
+    const buttons = document.querySelectorAll('[data-monedas-view]');
+    const galleryEl = document.getElementById('monedasGalleryView');
+    const tableEl = document.getElementById('monedasTableView');
+    if (buttons.length === 0 || !galleryEl || !tableEl) return;
+
+    const applyView = (view) => {
+        const isTable = view === 'table';
+        galleryEl.classList.toggle('d-none', isTable);
+        tableEl.classList.toggle('d-none', !isTable);
+
+        buttons.forEach((btn) => {
+            const active = btn.getAttribute('data-monedas-view') === (isTable ? 'table' : 'gallery');
+            btn.classList.toggle('btn-cs-navy', active);
+            btn.classList.toggle('text-muted', !active);
+        });
+    };
+
+    let savedView = 'gallery';
+    try {
+        const stored = localStorage.getItem('cs_monedas_view');
+        if (stored === 'table' || stored === 'gallery') savedView = stored;
+    } catch (_) {
+        // Ignorar
+    }
+
+    applyView(savedView);
+
+    buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const view = btn.getAttribute('data-monedas-view') || 'gallery';
+            applyView(view);
+            try {
+                localStorage.setItem('cs_monedas_view', view);
+            } catch (_) {
+                // Ignorar
+            }
+        });
+    });
+}
+
+/**
+ * Zonas interactivas Drag & Drop para fotografías de Anverso y Reverso.
+ */
+function initDropzones() {
+    document.querySelectorAll('[data-dropzone]').forEach((zone) => {
+        const inputId = zone.getAttribute('data-input-id');
+        const input = inputId ? document.getElementById(inputId) : null;
+        if (!input) return;
+
+        zone.addEventListener('click', (event) => {
+            if (event.target.closest('[data-dropzone-actions]')) return;
+            input.click();
+        });
+
+        ['dragenter', 'dragover'].forEach((evtName) => {
+            zone.addEventListener(evtName, (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                zone.classList.add('is-dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach((evtName) => {
+            zone.addEventListener(evtName, (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                zone.classList.remove('is-dragover');
+            });
+        });
+
+        zone.addEventListener('drop', (event) => {
+            const files = event.dataTransfer ? event.dataTransfer.files : null;
+            if (!files || files.length === 0) return;
+
+            try {
+                const dt = new DataTransfer();
+                dt.items.add(files[0]);
+                input.files = dt.files;
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            } catch (_) {
+                // Fallback en navegadores muy antiguos
+            }
+        });
+    });
+
+    document.querySelectorAll('[data-dropzone-browse]').forEach((btn) => {
+        btn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const inputId = btn.getAttribute('data-dropzone-browse');
+            const input = inputId ? document.getElementById(inputId) : null;
+            if (input) input.click();
+        });
+    });
+
+    document.querySelectorAll('[data-dropzone-clear]').forEach((btn) => {
+        btn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            const inputId = btn.getAttribute('data-dropzone-clear');
+            const previewId = btn.getAttribute('data-preview-id');
+            const input = inputId ? document.getElementById(inputId) : null;
+            const imgEl = previewId ? document.getElementById(previewId) : null;
+            const placeholderEl = previewId
+                ? document.querySelector(`[data-preview-placeholder="${previewId}"]`)
+                : null;
+            const actionsEl = previewId
+                ? document.querySelector(`[data-dropzone-actions="${previewId}"]`)
+                : null;
+
+            if (input) input.value = '';
+            if (imgEl) {
+                imgEl.src = '';
+                imgEl.classList.add('d-none');
+            }
+            if (placeholderEl) placeholderEl.classList.remove('d-none');
+            if (actionsEl) actionsEl.classList.add('d-none');
+
+            // Si existe el checkbox de eliminar foto en edición, marcarlo automáticamente
+            const removeCheckboxId = inputId === 'imagen_anverso' ? 'eliminar_anverso' : 'eliminar_reverso';
+            const removeCheckbox = document.getElementById(removeCheckboxId);
+            if (removeCheckbox) removeCheckbox.checked = true;
+        });
+    });
+}
+
+/**
+ * Selector interactivo Ambos / Anverso / Reverso en la vitrina de ficha de moneda.
+ */
+function initCoinShowcase() {
+    const buttons = document.querySelectorAll('[data-showcase-tab]');
+    const container = document.getElementById('coinShowcaseContainer');
+    if (buttons.length === 0 || !container) return;
+
+    const anversoPane = container.querySelector('[data-showcase-pane="anverso"]');
+    const reversoPane = container.querySelector('[data-showcase-pane="reverso"]');
+    if (!anversoPane || !reversoPane) return;
+
+    buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const mode = btn.getAttribute('data-showcase-tab') || 'both';
+
+            buttons.forEach((b) => {
+                const isActive = b === btn;
+                b.classList.toggle('btn-cs-navy', isActive);
+                b.classList.toggle('btn-cs-outline-navy', !isActive);
+            });
+
+            if (mode === 'anverso') {
+                anversoPane.className = 'col-12';
+                reversoPane.className = 'col-12 d-none';
+            } else if (mode === 'reverso') {
+                anversoPane.className = 'col-12 d-none';
+                reversoPane.className = 'col-12';
+            } else {
+                anversoPane.className = 'col-6';
+                reversoPane.className = 'col-6';
+            }
+        });
+    });
+}
+
+/**
+ * Modal de confirmación Bootstrap 5 reutilizable (reemplaza confirm() nativo).
+ */
+function initConfirmModal() {
+    const modalEl = document.getElementById('csConfirmModal');
+    const messageEl = document.getElementById('csConfirmModalMessage');
+    const acceptBtn = document.getElementById('csConfirmModalAccept');
+    if (!modalEl || !messageEl || !acceptBtn || typeof bootstrap === 'undefined') return;
+
+    const modal = new bootstrap.Modal(modalEl);
+    let pendingForm = null;
+
+    document.querySelectorAll('form[data-confirm-message]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            if (form.dataset.confirmed === '1') {
+                form.dataset.confirmed = '0';
+                return;
+            }
+            event.preventDefault();
+            pendingForm = form;
+            messageEl.textContent = form.getAttribute('data-confirm-message') || '¿Confirmas esta acción?';
+            modal.show();
+        });
+    });
+
+    acceptBtn.addEventListener('click', () => {
+        if (!pendingForm) return;
+        const formToSubmit = pendingForm;
+        pendingForm = null;
+        formToSubmit.dataset.confirmed = '1';
+        modal.hide();
+        formToSubmit.submit();
+    });
 }

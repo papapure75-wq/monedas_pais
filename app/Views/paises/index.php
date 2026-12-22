@@ -14,15 +14,15 @@ foreach ($paises as $p) {
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h1 class="h3 fw-bold text-dark mb-1">Países del Mundo</h1>
+        <h1 class="h3 fw-bold text-navy mb-1">Países del Mundo</h1>
         <p class="text-muted mb-0">
-            Catálogo mundial precargado (<strong><?= count($paises) ?></strong> países &middot;
-            <strong class="text-primary"><?= $paisesConMonedas ?></strong> en tu colección).
+            Catálogo mundial precargado (<strong class="text-navy"><?= count($paises) ?></strong> países &middot;
+            <strong class="text-gold"><?= $paisesConMonedas ?></strong> en tu colección).
         </p>
     </div>
     <button
         type="button"
-        class="btn btn-dark d-inline-flex align-items-center gap-2"
+        class="btn btn-cs-gold d-inline-flex align-items-center gap-2"
         data-bs-toggle="modal"
         data-bs-target="#paisModal"
         data-pais-mode="create"
@@ -31,34 +31,34 @@ foreach ($paises as $p) {
     </button>
 </div>
 
-<div class="card border-0 shadow-sm rounded-4">
-    <div class="card-header bg-white border-bottom py-3 px-4">
+<div class="cs-card">
+    <div class="card-header bg-transparent border-bottom py-3 px-4">
         <div class="row g-2 align-items-center">
             <div class="col-12 col-md-5">
                 <div class="input-group input-group-sm">
-                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
                     <input type="search" id="searchPaises" class="form-control border-start-0" placeholder="Buscar por país, ISO, moneda o código (ej. Euro, EUR, Bolívar)..." data-paises-search aria-label="Buscar países">
                 </div>
             </div>
             <div class="col-12 col-sm-6 col-md-4">
                 <div class="form-check form-switch m-0">
                     <input class="form-check-input" type="checkbox" role="switch" id="soloPaisesConMonedas" data-paises-only-owned>
-                    <label class="form-check-label small fw-semibold" for="soloPaisesConMonedas">
+                    <label class="form-check-label small fw-semibold text-navy" for="soloPaisesConMonedas">
                         Solo países con monedas en mi colección
                     </label>
                 </div>
             </div>
             <div class="col-12 col-sm-6 col-md-3 text-sm-end">
                 <span class="text-muted small">
-                    Mostrando <strong id="paisesCount"><?= count($paises) ?></strong> de <?= count($paises) ?>
+                    Mostrando <strong class="text-navy" id="paisesCount"><?= count($paises) ?></strong> de <?= count($paises) ?>
                 </span>
             </div>
         </div>
     </div>
 
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0" id="paisesTable">
-            <thead class="table-light">
+        <table class="table cs-table align-middle mb-0" id="paisesTable">
+            <thead>
                 <tr>
                     <th class="ps-4" style="width: 60px;">#</th>
                     <th>País / Emisor</th>
@@ -83,16 +83,16 @@ foreach ($paises as $p) {
                     );
                     ?>
                     <tr
-                        class="<?= $hasCoins ? 'table-warning bg-opacity-10' : '' ?>"
+                        style="<?= $hasCoins ? 'background-color: rgba(197, 160, 89, 0.06);' : '' ?>"
                         data-pais-row
                         data-filter-text="<?= Url::e($searchBlob) ?>"
                         data-has-coins="<?= $hasCoins ? '1' : '0' ?>"
                     >
                         <td class="ps-4 text-muted small"><?= $index + 1 ?></td>
-                        <td class="fw-semibold text-dark">
+                        <td class="fw-semibold text-navy">
                             <?php if ($hasCoins): ?>
-                                <i class="bi bi-star-fill text-warning me-1" title="Presente en tu colección"></i>
-                                <a href="<?= Url::e(Url::to('/monedas?pais_id=' . (int) $pais['id'])) ?>" class="text-decoration-none text-dark">
+                                <i class="bi bi-star-fill text-gold me-1" title="Presente en tu colección"></i>
+                                <a href="<?= Url::e(Url::to('/monedas?pais_id=' . (int) $pais['id'])) ?>" class="text-decoration-none text-navy">
                                     <?= Url::e($pais['nombre']) ?>
                                 </a>
                             <?php else: ?>
@@ -101,7 +101,7 @@ foreach ($paises as $p) {
                         </td>
                         <td>
                             <?php if (!empty($pais['codigo_iso'])): ?>
-                                <span class="badge text-bg-light border text-dark font-monospace"><?= Url::e($pais['codigo_iso']) ?></span>
+                                <span class="badge bg-light border text-navy font-monospace"><?= Url::e($pais['codigo_iso']) ?></span>
                             <?php else: ?>
                                 <span class="text-muted small">&mdash;</span>
                             <?php endif; ?>
@@ -110,10 +110,10 @@ foreach ($paises as $p) {
                             <?php if (!empty($pais['moneda_oficial'])): ?>
                                 <span class="text-dark"><?= Url::e($pais['moneda_oficial']) ?></span>
                                 <?php if (!empty($pais['simbolo_moneda'])): ?>
-                                    <span class="badge text-bg-dark font-monospace ms-1" title="Símbolo corto"><?= Url::e($pais['simbolo_moneda']) ?></span>
+                                    <span class="badge badge-cs-gold font-monospace ms-1" title="Símbolo corto"><?= Url::e($pais['simbolo_moneda']) ?></span>
                                 <?php endif; ?>
                                 <?php if (!empty($pais['codigo_moneda'])): ?>
-                                    <span class="badge text-bg-light border text-muted font-monospace ms-1"><?= Url::e($pais['codigo_moneda']) ?></span>
+                                    <span class="badge bg-light border text-muted font-monospace ms-1"><?= Url::e($pais['codigo_moneda']) ?></span>
                                 <?php endif; ?>
                             <?php else: ?>
                                 <span class="text-muted">&mdash;</span>
@@ -121,7 +121,7 @@ foreach ($paises as $p) {
                         </td>
                         <td class="text-center">
                             <?php if ($hasCoins): ?>
-                                <span class="badge rounded-pill text-bg-primary">
+                                <span class="badge rounded-pill badge-cs-navy px-2 py-1">
                                     <?= number_format($totalPiezas, 0, ',', '.') ?> pieza<?= $totalPiezas === 1 ? '' : 's' ?>
                                 </span>
                                 <span class="text-muted small d-block" style="font-size: 0.72rem;">(<?= $totalRegistros ?> reg.)</span>
@@ -133,7 +133,7 @@ foreach ($paises as $p) {
                             <div class="btn-group btn-group-sm" role="group">
                                 <button
                                     type="button"
-                                    class="btn btn-outline-primary"
+                                    class="btn btn-cs-outline-navy"
                                     data-bs-toggle="modal"
                                     data-bs-target="#paisModal"
                                     data-pais-mode="edit"
@@ -172,7 +172,7 @@ foreach ($paises as $p) {
 <!-- Modal Crear / Editar País -->
 <div class="modal fade" id="paisModal" tabindex="-1" aria-labelledby="paisModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow rounded-4">
+        <div class="modal-content shadow">
             <form
                 method="POST"
                 action="<?= Url::e(Url::to('/paises/crear')) ?>"
@@ -183,40 +183,40 @@ foreach ($paises as $p) {
             >
                 <?= Auth::csrfField() ?>
                 <input type="hidden" name="id" id="paisId" value="">
-                <div class="modal-header border-bottom">
-                    <h2 class="modal-title h5 fw-bold" id="paisModalLabel">Nuevo País</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                <div class="modal-header modal-header-navy">
+                    <h2 class="modal-title h6 fw-bold" id="paisModalLabel"><i class="bi bi-globe2 text-gold me-2"></i>Nuevo País</h2>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body p-4">
                     <div data-form-alert></div>
                     <div class="row g-3 mb-3">
                         <div class="col-12 col-sm-8">
-                            <label for="paisNombre" class="form-label small fw-semibold">Nombre del país o emisor <span class="text-danger">*</span></label>
+                            <label for="paisNombre" class="form-label small fw-semibold text-navy">Nombre del país o emisor <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="paisNombre" name="nombre" maxlength="100" required>
                         </div>
                         <div class="col-12 col-sm-4">
-                            <label for="paisCodigoIso" class="form-label small fw-semibold">ISO</label>
+                            <label for="paisCodigoIso" class="form-label small fw-semibold text-navy">ISO</label>
                             <input type="text" class="form-control font-monospace text-uppercase" id="paisCodigoIso" name="codigo_iso" maxlength="5" placeholder="VE" data-uppercase>
                         </div>
                     </div>
                     <div class="row g-3 mb-0">
                         <div class="col-12 col-sm-6">
-                            <label for="paisMonedaOficial" class="form-label small fw-semibold">Moneda Oficial</label>
+                            <label for="paisMonedaOficial" class="form-label small fw-semibold text-navy">Moneda Oficial</label>
                             <input type="text" class="form-control" id="paisMonedaOficial" name="moneda_oficial" maxlength="100" placeholder="Ej. Bolívar, Euro francés">
                         </div>
                         <div class="col-6 col-sm-3">
-                            <label for="paisSimboloMoneda" class="form-label small fw-semibold">Símbolo / Corto</label>
+                            <label for="paisSimboloMoneda" class="form-label small fw-semibold text-navy">Símbolo</label>
                             <input type="text" class="form-control font-monospace" id="paisSimboloMoneda" name="simbolo_moneda" maxlength="15" placeholder="Bs, €, $">
                         </div>
                         <div class="col-6 col-sm-3">
-                            <label for="paisCodigoMoneda" class="form-label small fw-semibold">ISO 4217</label>
+                            <label for="paisCodigoMoneda" class="form-label small fw-semibold text-navy">ISO 4217</label>
                             <input type="text" class="form-control font-monospace text-uppercase" id="paisCodigoMoneda" name="codigo_moneda" maxlength="10" placeholder="VES" data-uppercase>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-top">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-dark"><i class="bi bi-check-lg me-1"></i>Guardar</button>
+                    <button type="button" class="btn btn-sm btn-cs-outline-navy" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-sm btn-cs-gold"><i class="bi bi-check-lg me-1"></i>Guardar</button>
                 </div>
             </form>
         </div>
@@ -226,21 +226,21 @@ foreach ($paises as $p) {
 <!-- Modal Eliminar País -->
 <div class="modal fade" id="deletePaisModal" tabindex="-1" aria-labelledby="deletePaisModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow rounded-4">
+        <div class="modal-content shadow">
             <form method="POST" action="<?= Url::e(Url::to('/paises/eliminar')) ?>">
                 <?= Auth::csrfField() ?>
                 <input type="hidden" name="id" id="deletePaisId" value="">
-                <div class="modal-header border-bottom">
-                    <h2 class="modal-title h5 fw-bold text-danger" id="deletePaisModalLabel"><i class="bi bi-exclamation-triangle me-1"></i>Eliminar País</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                <div class="modal-header modal-header-navy">
+                    <h2 class="modal-title h6 fw-bold" id="deletePaisModalLabel"><i class="bi bi-exclamation-triangle text-gold me-2"></i>Eliminar País</h2>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body p-4">
-                    <p class="mb-2">¿Estás seguro de que deseas eliminar el país <strong id="deletePaisNombre"></strong>?</p>
+                    <p class="mb-2">¿Estás seguro de que deseas eliminar el país <strong id="deletePaisNombre" class="text-navy"></strong>?</p>
                     <div id="deletePaisWarning" class="alert alert-warning small d-none mb-0" role="alert"></div>
                 </div>
                 <div class="modal-footer border-top">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-danger" id="deletePaisSubmitBtn"><i class="bi bi-trash me-1"></i>Eliminar</button>
+                    <button type="button" class="btn btn-sm btn-cs-outline-navy" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-sm btn-danger" id="deletePaisSubmitBtn"><i class="bi bi-trash me-1"></i>Eliminar</button>
                 </div>
             </form>
         </div>
