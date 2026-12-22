@@ -338,11 +338,9 @@ $stepsMeta = [
     <link rel="icon" type="image/png" sizes="32x32" href="<?= e(url('assets/img/favicon-32x32.png?v=' . APP_ASSET_VERSION)) ?>">
     <link rel="icon" type="image/png" sizes="16x16" href="<?= e(url('assets/img/favicon-16x16.png?v=' . APP_ASSET_VERSION)) ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="<?= e(url('assets/img/apple-touch-icon.png?v=' . APP_ASSET_VERSION)) ?>">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="<?= e(url('assets/vendor/fonts/fonts.css?v=' . APP_ASSET_VERSION)) ?>" rel="stylesheet">
+    <link href="<?= e(url('assets/vendor/bootstrap/css/bootstrap.min.css?v=' . APP_ASSET_VERSION)) ?>" rel="stylesheet">
+    <link href="<?= e(url('assets/vendor/bootstrap-icons/font/bootstrap-icons.min.css?v=' . APP_ASSET_VERSION)) ?>" rel="stylesheet">
     <link href="<?= e(url('assets/css/styles.css?v=' . APP_ASSET_VERSION)) ?>" rel="stylesheet">
 </head>
 <body class="auth-body py-4 py-md-5">
@@ -595,8 +593,8 @@ $stepsMeta = [
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-<script src="<?= e(url('assets/js/app.js')) ?>"></script>
+<script src="<?= e(url('assets/vendor/bootstrap/js/bootstrap.bundle.min.js?v=' . APP_ASSET_VERSION)) ?>"></script>
+<script src="<?= e(url('assets/js/app.js?v=' . APP_ASSET_VERSION)) ?>"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const btnTest = document.getElementById('btnTestDb');
