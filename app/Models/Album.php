@@ -59,6 +59,78 @@ final class Album
         return $this->db->query($sql)->fetchAll(PDO::FETCH_COLUMN);
     }
 
+    public function caracteristicasUnicas(): array
+    {
+        return $this->distinctCaracteristicas();
+    }
+
+    /**
+     * Lista álbumes paginados en servidor (por defecto 9 = grilla 3x3) con estadísticas de monedas.
+     */
+    public function paginar(array $filtros = [], int $page = 1, int $perPage = 9): array
+    {
+        $perPage = max(1, $perPage);
+        $where   = [];
+        $params  = [];
+
+        $q = trim((string) ($filtros['q'] ?? ''));
+        if ($q !== '') {
+            $like          = '%' . $q . '%';
+            $where[]       = '(a.nombre LIKE :q1 OR a.caracteristica LIKE :q2 OR a.descripcion LIKE :q3)';
+            $params[':q1'] = $like;
+            $params[':q2'] = $like;
+            $params[':q3'] = $like;
+        }
+
+        $caracteristica = trim((string) ($filtros['caracteristica'] ?? ''));
+        if ($caracteristica !== '') {
+            $where[]                   = 'a.caracteristica = :caracteristica';
+            $params[':caracteristica'] = $caracteristica;
+        }
+
+        $whereSql = $where !== [] ? 'WHERE ' . implode(' AND ', $where) : '';
+
+        $countStmt = $this->db->prepare("SELECT COUNT(*) FROM albumes a {$whereSql}");
+        $countStmt->execute($params);
+        $total      = (int) $countStmt->fetchColumn();
+        $totalPages = $total > 0 ? (int) ceil($total / $perPage) : 1;
+        $page       = max(1, min($page, $totalPages));
+        $offset     = ($page - 1) * $perPage;
+
+        $sql = "SELECT a.id, a.nombre, a.caracteristica, a.descripcion, a.creado_en,
+                       COUNT(m.id) AS total_registros,
+                       COALESCE(SUM(m.cantidad), 0) AS total_piezas,
+                       COALESCE(SUM(m.repetidas), 0) AS total_repetidas
+                FROM albumes a
+                LEFT JOIN monedas m ON m.album_id = a.id
+                {$whereSql}
+                GROUP BY a.id, a.nombre, a.caracteristica, a.descripcion, a.creado_en
+                ORDER BY a.nombre ASC, a.id ASC
+                LIMIT :limit OFFSET :offset";
+
+        $stmt = $this->db->prepare($sql);
+        foreach ($params as $k => $v) {
+            $stmt->bindValue($k, $v);
+        }
+        $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+        $items = $stmt->fetchAll();
+
+        $from = $total > 0 ? ($offset + 1) : 0;
+        $to   = $total > 0 ? min($total, $offset + count($items)) : 0;
+
+        return [
+            'items'       => $items,
+            'total'       => $total,
+            'page'        => $page,
+            'per_page'    => $perPage,
+            'total_pages' => $totalPages,
+            'from'        => $from,
+            'to'          => $to,
+        ];
+    }
+
     public function findById(int $id): ?array
     {
         $stmt = $this->db->prepare(

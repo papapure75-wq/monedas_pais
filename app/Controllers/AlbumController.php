@@ -17,14 +17,36 @@ final class AlbumController extends Controller
     {
         Auth::requireLogin();
 
-        $albumModel = new Album();
+        $albumModel     = new Album();
+        $q              = trim((string) ($_GET['q'] ?? ''));
+        $caracteristica = trim((string) ($_GET['caracteristica'] ?? ''));
+        $page           = isset($_GET['page']) && ctype_digit((string) $_GET['page']) ? max(1, (int) $_GET['page']) : 1;
+        $perPage        = 9; // Grilla fija 3x3 en escritorio
+
+        $filtros = [
+            'q'              => $q,
+            'caracteristica' => $caracteristica,
+        ];
+
+        $paginacion = $albumModel->paginar($filtros, $page, $perPage);
+
+        $activeFilters = [];
+        if ($q !== '') {
+            $activeFilters['q'] = $q;
+        }
+        if ($caracteristica !== '') {
+            $activeFilters['caracteristica'] = $caracteristica;
+        }
 
         $this->view('albumes/index', [
             'pageTitle'       => 'Álbumes',
             'activePage'      => 'albumes',
-            'albumes'         => $albumModel->allWithStats(),
-            'caracteristicas' => $albumModel->distinctCaracteristicas(),
+            'albumes'         => $paginacion['items'],
+            'paginacion'      => $paginacion,
+            'caracteristicas' => $albumModel->caracteristicasUnicas(),
             'sugerencias'     => Album::caracteristicasSugeridas(),
+            'filtros'         => $filtros,
+            'activeFilters'   => $activeFilters,
         ], 'main');
     }
 

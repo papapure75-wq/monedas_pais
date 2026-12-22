@@ -264,7 +264,9 @@ CREATE TABLE IF NOT EXISTS `albumes` (
     `caracteristica` VARCHAR(120) NOT NULL DEFAULT 'Por País',
     `descripcion` TEXT NULL DEFAULT NULL,
     `creado_en` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`)
+    PRIMARY KEY (`id`),
+    KEY `idx_albumes_nombre` (`nombre`),
+    KEY `idx_albumes_caracteristica` (`caracteristica`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
