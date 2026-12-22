@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../config/auth.php';
 
-// Bloqueo obligatorio: si ya está instalado, redirigir al login
+// Bloqueo obligatorio: si ya está instalado, redirigir al login MVC
 if (is_app_installed()) {
-    redirect('auth/login.php');
+    redirect('/login');
 }
 
 $configDir       = __DIR__ . '/../config';
@@ -577,7 +577,7 @@ $stepsMeta = [
                                 </div>
                             <?php endif; ?>
 
-                            <a href="<?= e(url('auth/login.php')) ?>" class="btn btn-dark px-5 py-2 fw-semibold">
+                            <a href="<?= e(url('/login')) ?>" class="btn btn-dark px-5 py-2 fw-semibold">
                                 <i class="bi bi-box-arrow-in-right me-1"></i>Ir al Inicio de Sesión
                             </a>
                         </div>

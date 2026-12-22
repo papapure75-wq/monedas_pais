@@ -1,0 +1,16 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Señaliza a App\Core\Url que mod_rewrite está activo para generar URLs limpias
+    <IfModule mod_env.c>
+        SetEnv APP_REWRITE_ENABLED 1
+    </IfModule>
+
+    # Permitir acceso directo a recursos estáticos, instalador y módulos heredados (Etapa 1)
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Enrutar el resto al Front Controller MVC
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>

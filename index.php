@@ -1,14 +1,23 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/config/auth.php';
+/**
+ * Front Controller MVC de NumisControl.
+ */
 
-if (!is_app_installed()) {
-    redirect('install/index.php');
-}
+require_once __DIR__ . '/app/Core/Autoloader.php';
 
-if (is_logged_in()) {
-    redirect('dashboard.php');
-}
+use App\Core\Auth;
+use App\Core\Autoloader;
+use App\Core\Database;
+use App\Core\Router;
 
-redirect('auth/login.php');
+Autoloader::register();
+Auth::startSession();
+
+// Redirigir automáticamente al instalador si el sistema no ha sido instalado
+Database::ensureInstalled();
+
+$router = new Router();
+require __DIR__ . '/routes/web.php';
+$router->dispatch();
