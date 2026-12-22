@@ -37,7 +37,7 @@ foreach ($paises as $p) {
             <div class="col-12 col-md-5">
                 <div class="input-group input-group-sm">
                     <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
-                    <input type="search" id="searchPaises" class="form-control border-start-0" placeholder="Buscar entre los <?= count($paises) ?> países por nombre o ISO..." data-paises-search aria-label="Buscar países">
+                    <input type="search" id="searchPaises" class="form-control border-start-0" placeholder="Buscar por país, ISO, moneda o código (ej. Euro, EUR, Bolívar)..." data-paises-search aria-label="Buscar países">
                 </div>
             </div>
             <div class="col-12 col-sm-6 col-md-4">
@@ -60,11 +60,12 @@ foreach ($paises as $p) {
         <table class="table table-hover align-middle mb-0" id="paisesTable">
             <thead class="table-light">
                 <tr>
-                    <th class="ps-4" style="width: 65px;">#</th>
+                    <th class="ps-4" style="width: 60px;">#</th>
                     <th>País / Emisor</th>
-                    <th style="width: 110px;">ISO</th>
-                    <th class="text-center" style="width: 160px;">En Colección</th>
-                    <th class="text-end pe-4" style="width: 150px;">Acciones</th>
+                    <th style="width: 90px;">ISO</th>
+                    <th>Moneda Oficial</th>
+                    <th class="text-center" style="width: 145px;">En Colección</th>
+                    <th class="text-end pe-4" style="width: 130px;">Acciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -73,11 +74,17 @@ foreach ($paises as $p) {
                     $totalRegistros = (int) $pais['total_monedas'];
                     $totalPiezas    = (int) ($pais['total_piezas'] ?? 0);
                     $hasCoins       = $totalRegistros > 0;
+                    $searchBlob     = mb_strtolower(
+                        $pais['nombre'] . ' ' .
+                        ($pais['codigo_iso'] ?? '') . ' ' .
+                        ($pais['moneda_oficial'] ?? '') . ' ' .
+                        ($pais['codigo_moneda'] ?? '')
+                    );
                     ?>
                     <tr
                         class="<?= $hasCoins ? 'table-warning bg-opacity-10' : '' ?>"
                         data-pais-row
-                        data-filter-text="<?= Url::e(mb_strtolower($pais['nombre'] . ' ' . ($pais['codigo_iso'] ?? ''))) ?>"
+                        data-filter-text="<?= Url::e($searchBlob) ?>"
                         data-has-coins="<?= $hasCoins ? '1' : '0' ?>"
                     >
                         <td class="ps-4 text-muted small"><?= $index + 1 ?></td>
@@ -96,6 +103,16 @@ foreach ($paises as $p) {
                                 <span class="badge text-bg-light border text-dark font-monospace"><?= Url::e($pais['codigo_iso']) ?></span>
                             <?php else: ?>
                                 <span class="text-muted small">&mdash;</span>
+                            <?php endif; ?>
+                        </td>
+                        <td class="small">
+                            <?php if (!empty($pais['moneda_oficial'])): ?>
+                                <span class="text-dark"><?= Url::e($pais['moneda_oficial']) ?></span>
+                                <?php if (!empty($pais['codigo_moneda'])): ?>
+                                    <span class="badge text-bg-light border text-muted font-monospace ms-1"><?= Url::e($pais['codigo_moneda']) ?></span>
+                                <?php endif; ?>
+                            <?php else: ?>
+                                <span class="text-muted">&mdash;</span>
                             <?php endif; ?>
                         </td>
                         <td class="text-center">
@@ -119,6 +136,8 @@ foreach ($paises as $p) {
                                     data-id="<?= (int) $pais['id'] ?>"
                                     data-nombre="<?= Url::e($pais['nombre']) ?>"
                                     data-codigo-iso="<?= Url::e($pais['codigo_iso'] ?? '') ?>"
+                                    data-moneda-oficial="<?= Url::e($pais['moneda_oficial'] ?? '') ?>"
+                                    data-codigo-moneda="<?= Url::e($pais['codigo_moneda'] ?? '') ?>"
                                     title="Editar país"
                                 ><i class="bi bi-pencil-square"></i></button>
                                 <button
@@ -136,7 +155,7 @@ foreach ($paises as $p) {
                     </tr>
                 <?php endforeach; ?>
                 <tr class="d-none" id="paisesEmptyRow">
-                    <td colspan="5" class="text-center py-4 text-muted">
+                    <td colspan="6" class="text-center py-4 text-muted">
                         <i class="bi bi-search me-1"></i>No se encontraron países que coincidan con tu búsqueda.
                     </td>
                 </tr>
@@ -165,13 +184,25 @@ foreach ($paises as $p) {
                 </div>
                 <div class="modal-body p-4">
                     <div data-form-alert></div>
-                    <div class="mb-3">
-                        <label for="paisNombre" class="form-label small fw-semibold">Nombre del país o emisor <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="paisNombre" name="nombre" maxlength="100" required>
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-sm-8">
+                            <label for="paisNombre" class="form-label small fw-semibold">Nombre del país o emisor <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="paisNombre" name="nombre" maxlength="100" required>
+                        </div>
+                        <div class="col-12 col-sm-4">
+                            <label for="paisCodigoIso" class="form-label small fw-semibold">ISO</label>
+                            <input type="text" class="form-control font-monospace text-uppercase" id="paisCodigoIso" name="codigo_iso" maxlength="5" placeholder="VE" data-uppercase>
+                        </div>
                     </div>
-                    <div class="mb-0">
-                        <label for="paisCodigoIso" class="form-label small fw-semibold">Código ISO <span class="text-muted fw-normal">(opcional, máx. 5 caracteres)</span></label>
-                        <input type="text" class="form-control font-monospace text-uppercase" id="paisCodigoIso" name="codigo_iso" maxlength="5" data-uppercase>
+                    <div class="row g-3 mb-0">
+                        <div class="col-12 col-sm-8">
+                            <label for="paisMonedaOficial" class="form-label small fw-semibold">Moneda Oficial</label>
+                            <input type="text" class="form-control" id="paisMonedaOficial" name="moneda_oficial" maxlength="100" placeholder="Ej. Euro francés, Bolívar">
+                        </div>
+                        <div class="col-12 col-sm-4">
+                            <label for="paisCodigoMoneda" class="form-label small fw-semibold">ISO 4217</label>
+                            <input type="text" class="form-control font-monospace text-uppercase" id="paisCodigoMoneda" name="codigo_moneda" maxlength="10" placeholder="EUR" data-uppercase>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer border-top">

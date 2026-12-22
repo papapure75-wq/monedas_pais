@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initPasswordToggles();
     initUppercaseInputs();
     initSearchableSelects();
+    initDenominacionAutofill();
     initFormValidation();
     initPaisesTableAndModals();
     initAlbumesGridAndModals();
@@ -73,6 +74,8 @@ function initSearchableSelects() {
             value: opt.value,
             text: opt.textContent || '',
             norm: normalizeText(opt.textContent || ''),
+            moneda: opt.getAttribute('data-moneda') || '',
+            codigoMoneda: opt.getAttribute('data-codigo-moneda') || '',
         }));
 
         searchInput.addEventListener('input', () => {
@@ -83,7 +86,6 @@ function initSearchableSelects() {
             const matches = [];
 
             allOptions.forEach((opt, idx) => {
-                // Conservar siempre la opción placeholder (valor vacío)
                 if (idx === 0 && opt.value === '') {
                     const o = document.createElement('option');
                     o.value = opt.value;
@@ -96,18 +98,85 @@ function initSearchableSelects() {
                     const o = document.createElement('option');
                     o.value = opt.value;
                     o.textContent = opt.text;
+                    if (opt.moneda) o.setAttribute('data-moneda', opt.moneda);
+                    if (opt.codigoMoneda) o.setAttribute('data-codigo-moneda', opt.codigoMoneda);
                     if (opt.value === currentVal) o.selected = true;
                     select.appendChild(o);
                     matches.push(opt);
                 }
             });
 
-            // Si queda una sola coincidencia exacta al escribir, seleccionarla automáticamente
-            if (q !== '' && matches.length === 1) {
+            if (q !== '' && matches.length === 1 && select.value !== matches[0].value) {
                 select.value = matches[0].value;
+                select.dispatchEvent(new Event('change', { bubbles: true }));
             }
         });
     });
+}
+
+/**
+ * Autorrelleno inteligente de Denominación según el país elegido en el formulario de Monedas.
+ */
+function initDenominacionAutofill() {
+    const paisSelect = document.getElementById('pais_id');
+    const denomInput = document.getElementById('denominacion');
+    const hintBox = document.getElementById('monedaPaisHint');
+    const hintText = document.getElementById('monedaPaisHintText');
+    const applyBtn = document.getElementById('btnAplicarMonedaPais');
+
+    if (!paisSelect || !denomInput || !hintBox || !hintText || !applyBtn) return;
+
+    const getSelectedCurrency = () => {
+        const opt = paisSelect.options[paisSelect.selectedIndex];
+        if (!opt || !opt.value) {
+            return { moneda: '', codigo: '' };
+        }
+        return {
+            moneda: (opt.getAttribute('data-moneda') || '').trim(),
+            codigo: (opt.getAttribute('data-codigo-moneda') || '').trim(),
+        };
+    };
+
+    const updateHint = () => {
+        const { moneda, codigo } = getSelectedCurrency();
+        if (moneda !== '') {
+            hintText.textContent = codigo !== ''
+                ? `Moneda del país: ${moneda} (${codigo})`
+                : `Moneda del país: ${moneda}`;
+            hintBox.classList.remove('d-none');
+        } else {
+            hintText.textContent = '';
+            hintBox.classList.add('d-none');
+        }
+    };
+
+    paisSelect.addEventListener('change', () => {
+        const { moneda } = getSelectedCurrency();
+        updateHint();
+
+        const isAutofilled = denomInput.getAttribute('data-autofilled') === 'true';
+        if (moneda !== '' && (denomInput.value.trim() === '' || isAutofilled)) {
+            denomInput.value = moneda;
+            denomInput.setAttribute('data-autofilled', 'true');
+            denomInput.classList.remove('is-invalid');
+        }
+    });
+
+    denomInput.addEventListener('input', () => {
+        denomInput.setAttribute('data-autofilled', 'false');
+    });
+
+    applyBtn.addEventListener('click', () => {
+        const { moneda } = getSelectedCurrency();
+        if (moneda === '') return;
+        denomInput.value = moneda;
+        denomInput.setAttribute('data-autofilled', 'true');
+        denomInput.classList.remove('is-invalid');
+        denomInput.focus();
+    });
+
+    // Inicializar línea de ayuda al cargar (ej. editar.php) sin sobrescribir valor existente
+    updateHint();
 }
 
 function initFormValidation() {
@@ -319,6 +388,8 @@ function initPaisesTableAndModals() {
             const idEl = document.getElementById('paisId');
             const nombreEl = document.getElementById('paisNombre');
             const isoEl = document.getElementById('paisCodigoIso');
+            const monedaEl = document.getElementById('paisMonedaOficial');
+            const codMonedaEl = document.getElementById('paisCodigoMoneda');
             const alertEl = form ? form.querySelector('[data-form-alert]') : null;
 
             if (form) form.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
@@ -330,12 +401,16 @@ function initPaisesTableAndModals() {
                 if (idEl) idEl.value = trigger.getAttribute('data-id') || '';
                 if (nombreEl) nombreEl.value = trigger.getAttribute('data-nombre') || '';
                 if (isoEl) isoEl.value = (trigger.getAttribute('data-codigo-iso') || '').toUpperCase();
+                if (monedaEl) monedaEl.value = trigger.getAttribute('data-moneda-oficial') || '';
+                if (codMonedaEl) codMonedaEl.value = (trigger.getAttribute('data-codigo-moneda') || '').toUpperCase();
             } else {
                 if (form && form.getAttribute('data-create-url')) form.action = form.getAttribute('data-create-url');
                 if (titleEl) titleEl.textContent = 'Nuevo País';
                 if (idEl) idEl.value = '';
                 if (nombreEl) nombreEl.value = '';
                 if (isoEl) isoEl.value = '';
+                if (monedaEl) monedaEl.value = '';
+                if (codMonedaEl) codMonedaEl.value = '';
             }
         });
     }

@@ -19,7 +19,7 @@ final class PaisController extends Controller
         $paisModel = new Pais();
 
         $this->view('paises/index', [
-            'pageTitle'  => 'Países / Emisores',
+            'pageTitle'  => 'Países del Mundo',
             'activePage' => 'paises',
             'paises'     => $paisModel->allWithCoinCount(),
         ], 'main');
@@ -34,16 +34,25 @@ final class PaisController extends Controller
             $this->redirect('/paises');
         }
 
-        $nombre    = trim((string) ($_POST['nombre'] ?? ''));
-        $codigoIso = mb_strtoupper(trim((string) ($_POST['codigo_iso'] ?? '')));
+        $nombre        = trim((string) ($_POST['nombre'] ?? ''));
+        $codigoIso     = mb_strtoupper(trim((string) ($_POST['codigo_iso'] ?? '')));
+        $monedaOficial = trim((string) ($_POST['moneda_oficial'] ?? ''));
+        $codigoMoneda  = mb_strtoupper(trim((string) ($_POST['codigo_moneda'] ?? '')));
 
         if ($nombre === '' || mb_strlen($nombre) < 2 || mb_strlen($nombre) > 100) {
             $this->flash('danger', 'El nombre del país debe tener entre 2 y 100 caracteres.');
             $this->redirect('/paises');
         }
-
         if ($codigoIso !== '' && (mb_strlen($codigoIso) > 5 || !preg_match('/^[A-Z0-9-]+$/', $codigoIso))) {
             $this->flash('danger', 'El código ISO debe tener máximo 5 caracteres alfanuméricos en mayúsculas.');
+            $this->redirect('/paises');
+        }
+        if (mb_strlen($monedaOficial) > 100) {
+            $this->flash('danger', 'La moneda oficial no puede exceder los 100 caracteres.');
+            $this->redirect('/paises');
+        }
+        if ($codigoMoneda !== '' && (mb_strlen($codigoMoneda) > 10 || !preg_match('/^[A-Z0-9-]+$/', $codigoMoneda))) {
+            $this->flash('danger', 'El código de moneda (ISO 4217) debe tener máximo 10 caracteres alfanuméricos.');
             $this->redirect('/paises');
         }
 
@@ -53,7 +62,12 @@ final class PaisController extends Controller
             $this->redirect('/paises');
         }
 
-        $paisModel->create($nombre, $codigoIso === '' ? null : $codigoIso);
+        $paisModel->create(
+            $nombre,
+            $codigoIso === '' ? null : $codigoIso,
+            $monedaOficial === '' ? null : $monedaOficial,
+            $codigoMoneda === '' ? null : $codigoMoneda
+        );
         $this->flash('success', 'País "' . $nombre . '" registrado correctamente.');
         $this->redirect('/paises');
     }
@@ -67,22 +81,26 @@ final class PaisController extends Controller
             $this->redirect('/paises');
         }
 
-        $id        = (int) ($_POST['id'] ?? 0);
-        $nombre    = trim((string) ($_POST['nombre'] ?? ''));
-        $codigoIso = mb_strtoupper(trim((string) ($_POST['codigo_iso'] ?? '')));
+        $id            = (int) ($_POST['id'] ?? 0);
+        $nombre        = trim((string) ($_POST['nombre'] ?? ''));
+        $codigoIso     = mb_strtoupper(trim((string) ($_POST['codigo_iso'] ?? '')));
+        $monedaOficial = trim((string) ($_POST['moneda_oficial'] ?? ''));
+        $codigoMoneda  = mb_strtoupper(trim((string) ($_POST['codigo_moneda'] ?? '')));
 
-        if ($id <= 0) {
-            $this->flash('danger', 'Identificador de país inválido.');
+        if ($id <= 0 || $nombre === '' || mb_strlen($nombre) < 2 || mb_strlen($nombre) > 100) {
+            $this->flash('danger', 'Datos de país inválidos.');
             $this->redirect('/paises');
         }
-
-        if ($nombre === '' || mb_strlen($nombre) < 2 || mb_strlen($nombre) > 100) {
-            $this->flash('danger', 'El nombre del país debe tener entre 2 y 100 caracteres.');
-            $this->redirect('/paises');
-        }
-
         if ($codigoIso !== '' && (mb_strlen($codigoIso) > 5 || !preg_match('/^[A-Z0-9-]+$/', $codigoIso))) {
             $this->flash('danger', 'El código ISO debe tener máximo 5 caracteres alfanuméricos en mayúsculas.');
+            $this->redirect('/paises');
+        }
+        if (mb_strlen($monedaOficial) > 100) {
+            $this->flash('danger', 'La moneda oficial no puede exceder los 100 caracteres.');
+            $this->redirect('/paises');
+        }
+        if ($codigoMoneda !== '' && (mb_strlen($codigoMoneda) > 10 || !preg_match('/^[A-Z0-9-]+$/', $codigoMoneda))) {
+            $this->flash('danger', 'El código de moneda (ISO 4217) debe tener máximo 10 caracteres alfanuméricos.');
             $this->redirect('/paises');
         }
 
@@ -91,13 +109,18 @@ final class PaisController extends Controller
             $this->flash('danger', 'El país seleccionado no existe.');
             $this->redirect('/paises');
         }
-
         if ($paisModel->nameExists($nombre, $id)) {
             $this->flash('danger', 'Ya existe otro país registrado con el nombre "' . $nombre . '".');
             $this->redirect('/paises');
         }
 
-        $paisModel->update($id, $nombre, $codigoIso === '' ? null : $codigoIso);
+        $paisModel->update(
+            $id,
+            $nombre,
+            $codigoIso === '' ? null : $codigoIso,
+            $monedaOficial === '' ? null : $monedaOficial,
+            $codigoMoneda === '' ? null : $codigoMoneda
+        );
         $this->flash('success', 'País "' . $nombre . '" actualizado correctamente.');
         $this->redirect('/paises');
     }
