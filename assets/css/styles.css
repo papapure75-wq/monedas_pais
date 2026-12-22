@@ -558,14 +558,29 @@ h1, .h1, .cs-serif {
 }
 
 /* Integración visual refinada de Tom Select */
+.ts-wrapper.form-select,
+.ts-wrapper.form-control {
+    border: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+}
+
 .ts-wrapper.single .ts-control,
 .ts-wrapper .ts-control {
     min-height: 42px;
     height: 42px;
-    padding: 0.35rem 2.1rem 0.35rem 0.75rem !important;
+    padding: 0.35rem 2.2rem 0.35rem 0.75rem !important;
     border: 1px solid #DDE3EC !important;
     border-radius: 10px !important;
     background-color: #FFFFFF !important;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%235A6B82' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 0.75rem center !important;
+    background-size: 12px 10px !important;
     box-shadow: none !important;
     font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 0.875rem;
@@ -575,6 +590,10 @@ h1, .h1, .cs-serif {
     flex-wrap: nowrap;
     overflow: hidden;
     transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ts-wrapper:not(.has-items) .clear-button {
+    display: none !important;
 }
 
 .ts-wrapper.focus .ts-control {
