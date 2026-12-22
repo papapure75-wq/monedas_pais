@@ -11,7 +11,7 @@ $assetVer    = APP_ASSET_VERSION;
 $flashes     = Auth::getFlashes();
 
 $sectionLabels = [
-    'dashboard'      => 'Inicio',
+    'dashboard'      => 'Principal',
     'monedas'        => 'Colección',
     'albumes'        => 'Colección',
     'planillas'      => 'Reportes',
@@ -36,8 +36,8 @@ $renderSidebarNav = static function (string $activePage) use ($assetVer, $curren
         <div class="sidebar-section-label text-uppercase mb-2 px-2">Principal</div>
         <ul class="nav flex-column gap-1 mb-4">
             <li class="nav-item">
-                <a href="<?= Url::e(Url::to('/dashboard')) ?>" class="nav-link sidebar-link d-flex align-items-center gap-2 <?= $activePage === 'dashboard' ? 'active' : '' ?>" title="Dashboard">
-                    <i class="bi bi-speedometer2"></i><span class="sidebar-text">Dashboard</span>
+                <a href="<?= Url::e(Url::to('/dashboard')) ?>" class="nav-link sidebar-link d-flex align-items-center gap-2 <?= $activePage === 'dashboard' ? 'active' : '' ?>" title="Inicio">
+                    <i class="bi bi-house-door"></i><span class="sidebar-text">Inicio</span>
                 </a>
             </li>
             <li class="nav-item">

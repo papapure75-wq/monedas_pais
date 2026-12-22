@@ -19,7 +19,7 @@ final class DashboardController extends Controller
         $monedaModel = new Moneda();
 
         $this->view('dashboard/index', [
-            'pageTitle'      => 'Dashboard',
+            'pageTitle'      => 'Inicio',
             'activePage'     => 'dashboard',
             'user'           => Auth::currentUser(),
             'kpis'           => $monedaModel->kpis(),
