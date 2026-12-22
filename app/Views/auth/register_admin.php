@@ -8,13 +8,15 @@ use App\Core\Url;
 <div class="container py-5 min-vh-100 d-flex align-items-center justify-content-center">
     <div class="row justify-content-center w-100">
         <div class="col-12 col-sm-10 col-md-8 col-lg-5">
-            <div class="card auth-card">
-                <div class="card-body p-4 p-sm-5">
-                    <div class="text-center mb-4">
-                        <div class="auth-brand-badge mb-3"><i class="bi bi-shield-lock"></i></div>
-                        <h1 class="h4 fw-bold text-dark mb-1">Configuración Inicial</h1>
-                        <p class="text-muted small mb-0">Crea la primera cuenta de Administrador del sistema</p>
+            <div class="card auth-card overflow-hidden">
+                <div class="auth-brand-header text-center px-4 py-4">
+                    <img src="<?= Url::e(Url::asset('img/emblema-currensearch.png?v=' . APP_ASSET_VERSION)) ?>" alt="<?= Url::e(APP_NAME) ?>" class="auth-emblem rounded-4 shadow-sm mb-3">
+                    <div>
+                        <img src="<?= Url::e(Url::asset('img/logo-currensearch.png?v=' . APP_ASSET_VERSION)) ?>" alt="<?= Url::e(APP_NAME) ?>" class="auth-logo">
                     </div>
+                    <p class="text-white-50 small mt-2 mb-0">Configuración inicial &middot; Primer Administrador</p>
+                </div>
+                <div class="card-body p-4 p-sm-5">
 <?php else: ?>
 <div class="row justify-content-center">
     <div class="col-12 col-lg-7 col-xl-6">

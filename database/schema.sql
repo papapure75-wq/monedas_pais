@@ -1,5 +1,5 @@
 -- ============================================================================
--- NumisControl — Colección Personal de Monedas del Mundo por Álbumes
+-- CurrenSearch — Colección Personal de Monedas del Mundo por Álbumes
 -- Base de datos: control_monedas (MariaDB / InnoDB / utf8mb4)
 -- ============================================================================
 

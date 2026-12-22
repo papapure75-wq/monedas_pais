@@ -2,9 +2,10 @@
 declare(strict_types=1);
 
 /**
- * Front Controller MVC de NumisControl.
+ * Front Controller MVC de CurrenSearch.
  */
 
+require_once __DIR__ . '/config/app.php';
 require_once __DIR__ . '/app/Core/Autoloader.php';
 
 use App\Core\Auth;

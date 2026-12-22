@@ -6,6 +6,7 @@ declare(strict_types=1);
  * para los módulos heredados (/modules/*, /install/*) durante la Etapa 1 MVC.
  */
 
+require_once __DIR__ . '/app.php';
 require_once __DIR__ . '/../app/Core/Autoloader.php';
 
 use App\Core\Auth;

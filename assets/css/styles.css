@@ -1,7 +1,7 @@
 :root {
-    --nc-sidebar-bg: #111827;
-    --nc-sidebar-hover: rgba(255, 255, 255, 0.08);
-    --nc-sidebar-active: rgba(217, 119, 6, 0.18);
+    --nc-sidebar-bg: #162d47;
+    --nc-sidebar-hover: rgba(255, 255, 255, 0.09);
+    --nc-sidebar-active: rgba(217, 119, 6, 0.22);
     --nc-accent: #d97706;
     --nc-accent-light: #fef3c7;
     --nc-body-bg: #f8fafc;
@@ -14,7 +14,7 @@ body.app-body {
 }
 
 body.auth-body {
-    background: radial-gradient(circle at top right, #1e293b 0%, #0f172a 60%, #090d16 100%);
+    background: radial-gradient(circle at top right, #1f3d5f 0%, #162d47 55%, #0c1b2d 100%);
     min-height: 100vh;
 }
 
@@ -166,6 +166,51 @@ body.auth-body {
     align-items: center;
     justify-content: center;
     font-size: 1.6rem;
+}
+
+/* Identidad visual CurrenSearch */
+.sidebar-emblem {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+    border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+.sidebar-logo {
+    max-height: 28px;
+    max-width: 175px;
+    width: auto;
+    object-fit: contain;
+}
+
+.mobile-brand-pill {
+    background-color: #162d47;
+}
+
+.auth-brand-header {
+    background: linear-gradient(160deg, #1d3a5c 0%, #162d47 70%, #102238 100%);
+    border-bottom: 2px solid rgba(217, 119, 6, 0.45);
+}
+
+.auth-emblem {
+    width: 68px;
+    height: 68px;
+    object-fit: cover;
+    border: 2px solid rgba(251, 191, 36, 0.45);
+}
+
+.auth-logo {
+    max-height: 36px;
+    max-width: 230px;
+    width: auto;
+    object-fit: contain;
+}
+
+.print-brand-emblem {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    object-fit: cover;
 }
 
 /* Miniaturas y fotografías de monedas */

@@ -7,13 +7,15 @@ use App\Core\Url;
 <div class="container py-5 min-vh-100 d-flex align-items-center justify-content-center">
     <div class="row justify-content-center w-100">
         <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
-            <div class="card auth-card">
-                <div class="card-body p-4 p-sm-5">
-                    <div class="text-center mb-4">
-                        <div class="auth-brand-badge mb-3"><i class="bi bi-coin"></i></div>
-                        <h1 class="h4 fw-bold text-dark mb-1">NumisControl</h1>
-                        <p class="text-muted small mb-0">Sistema de Administración y Control Numismático</p>
+            <div class="card auth-card overflow-hidden">
+                <div class="auth-brand-header text-center px-4 py-4">
+                    <img src="<?= Url::e(Url::asset('img/emblema-currensearch.png?v=' . APP_ASSET_VERSION)) ?>" alt="<?= Url::e(APP_NAME) ?>" class="auth-emblem rounded-4 shadow-sm mb-3">
+                    <div>
+                        <img src="<?= Url::e(Url::asset('img/logo-currensearch.png?v=' . APP_ASSET_VERSION)) ?>" alt="<?= Url::e(APP_NAME) ?>" class="auth-logo">
                     </div>
+                    <p class="text-white-50 small mt-2 mb-0"><?= Url::e(APP_TAGLINE) ?></p>
+                </div>
+                <div class="card-body p-4 p-sm-5">
 
                     <?php foreach ($flashes as $flash): ?>
                         <div class="alert alert-<?= Url::e($flash['type']) ?> alert-dismissible fade show small" role="alert">
@@ -72,7 +74,7 @@ use App\Core\Url;
                     </form>
                 </div>
             </div>
-            <p class="text-center text-secondary small mt-4 mb-0">&copy; <?= date('Y') ?> NumisControl &middot; MVC</p>
+            <p class="text-center text-secondary small mt-4 mb-0">&copy; <?= date('Y') ?> <?= Url::e(APP_NAME) ?></p>
         </div>
     </div>
 </div>

@@ -4,20 +4,26 @@ declare(strict_types=1);
 use App\Core\Auth;
 use App\Core\Url;
 
-$pageTitle   = $pageTitle ?? 'Control Numismático';
+$pageTitle   = $pageTitle ?? APP_NAME;
 $activePage  = $activePage ?? 'dashboard';
 $currentUser = Auth::currentUser();
+$assetVer    = APP_ASSET_VERSION;
 
-$renderSidebarNav = static function (string $activePage): void {
+$renderSidebarNav = static function (string $activePage) use ($assetVer): void {
     ?>
-    <div class="sidebar-brand d-flex align-items-center gap-2 px-3 py-3 border-bottom border-secondary border-opacity-25">
-        <div class="brand-icon d-flex align-items-center justify-content-center rounded-3">
-            <i class="bi bi-coin fs-5"></i>
-        </div>
-        <div class="lh-sm">
-            <div class="fw-bold text-white">NumisControl</div>
-            <small class="text-secondary" style="font-size: 0.72rem;">Gestión Numismática</small>
-        </div>
+    <div class="sidebar-brand d-flex align-items-center gap-2 px-3 py-3 border-bottom border-white border-opacity-10">
+        <a href="<?= Url::e(Url::to('/dashboard')) ?>" class="d-flex align-items-center gap-2 text-decoration-none w-100">
+            <img
+                src="<?= Url::e(Url::asset('img/emblema-currensearch.png?v=' . $assetVer)) ?>"
+                alt="<?= Url::e(APP_NAME) ?>"
+                class="sidebar-emblem rounded-3 flex-shrink-0"
+            >
+            <img
+                src="<?= Url::e(Url::asset('img/logo-currensearch.png?v=' . $assetVer)) ?>"
+                alt="<?= Url::e(APP_NAME) ?>"
+                class="sidebar-logo"
+            >
+        </a>
     </div>
 
     <nav class="sidebar-nav flex-grow-1 p-3" aria-label="Navegación principal">
@@ -100,10 +106,14 @@ $renderSidebarNav = static function (string $activePage): void {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= Url::e($pageTitle) ?> | Control Numismático</title>
+    <title><?= Url::e($pageTitle) ?> | <?= Url::e(APP_NAME) ?></title>
+    <link rel="icon" href="<?= Url::e(Url::file('favicon.ico?v=' . $assetVer)) ?>" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?= Url::e(Url::asset('img/favicon-32x32.png?v=' . $assetVer)) ?>">
+    <link rel="icon" type="image/png" sizes="16x16" href="<?= Url::e(Url::asset('img/favicon-16x16.png?v=' . $assetVer)) ?>">
+    <link rel="apple-touch-icon" sizes="180x180" href="<?= Url::e(Url::asset('img/apple-touch-icon.png?v=' . $assetVer)) ?>">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="<?= Url::e(Url::asset('css/styles.css')) ?>" rel="stylesheet">
+    <link href="<?= Url::e(Url::asset('css/styles.css?v=' . $assetVer)) ?>" rel="stylesheet">
 </head>
 <body class="app-body">
 <div class="app-wrapper d-flex">
@@ -127,7 +137,11 @@ $renderSidebarNav = static function (string $activePage): void {
                 <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar" aria-label="Abrir menú">
                     <i class="bi bi-list fs-5"></i>
                 </button>
-                <span class="topbar-title fw-semibold text-dark"><?= Url::e($pageTitle) ?></span>
+                <a href="<?= Url::e(Url::to('/dashboard')) ?>" class="mobile-brand-pill d-inline-flex d-lg-none align-items-center gap-2 text-decoration-none px-2 py-1 rounded-3">
+                    <img src="<?= Url::e(Url::asset('img/emblema-currensearch.png?v=' . $assetVer)) ?>" alt="<?= Url::e(APP_NAME) ?>" width="24" height="24" class="rounded-2">
+                    <img src="<?= Url::e(Url::asset('img/logo-currensearch.png?v=' . $assetVer)) ?>" alt="<?= Url::e(APP_NAME) ?>" style="height: 18px; width: auto; object-fit: contain;">
+                </a>
+                <span class="topbar-title fw-semibold text-dark d-none d-lg-inline"><?= Url::e($pageTitle) ?></span>
             </div>
 
             <?php if ($currentUser !== null): ?>
@@ -160,8 +174,8 @@ $renderSidebarNav = static function (string $activePage): void {
         </main>
 
         <footer class="app-footer bg-white border-top py-3 px-3 px-lg-4 text-muted small d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <span>&copy; <?= date('Y') ?> NumisControl &mdash; Sistema de Administración y Control Numismático</span>
-            <span class="badge text-bg-light border">Arquitectura MVC &middot; PHP 8</span>
+            <span>&copy; <?= date('Y') ?> <?= Url::e(APP_NAME) ?> &mdash; <?= Url::e(APP_TAGLINE) ?></span>
+            <span class="badge text-bg-light border"><?= Url::e(APP_NAME) ?> &middot; MVC PHP 8</span>
         </footer>
     </div>
 </div>

@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Scripts principales de NumisControl:
+ * Scripts principales de CurrenSearch:
  * - Buscador interactivo sin jQuery para selectores de países (~195 países).
  * - Filtros en tiempo real para Álbumes, Países y Usuarios.
  * - Validación en cliente para formularios (login, registro, países, álbumes, monedas, usuarios, perfil).

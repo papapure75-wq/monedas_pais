@@ -1,6 +1,6 @@
-# NumisControl — Sistema de Administración y Control Numismático
+# CurrenSearch — Sistema de Administración de Monedas del Mundo
 
-Aplicación web modular para la catalogación, control de inventario, variedades, ubicaciones físicas, registro de movimientos y generación de planillas imprimibles/exportables de colecciones numismáticas.
+Aplicación web MVC en PHP 8 para organizar tu colección personal de monedas del mundo por álbumes, países (195 países precargados con su moneda oficial y símbolo corto), fotografías de anverso/reverso y generación de planillas imprimibles y exportables a Excel (CSV).
 
 ## Características principales
 
