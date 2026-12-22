@@ -7,7 +7,7 @@ use App\Core\Database;
 use PDO;
 
 /**
- * Modelo de Países / Emisores con moneda oficial y código ISO 4217.
+ * Modelo de Países / Emisores con moneda oficial, símbolo corto y código ISO 4217.
  */
 final class Pais
 {
@@ -21,18 +21,18 @@ final class Pais
     public function all(): array
     {
         return $this->db->query(
-            'SELECT id, nombre, codigo_iso, moneda_oficial, codigo_moneda FROM paises ORDER BY nombre ASC'
+            'SELECT id, nombre, codigo_iso, moneda_oficial, simbolo_moneda, codigo_moneda FROM paises ORDER BY nombre ASC'
         )->fetchAll();
     }
 
     public function allWithCoinCount(): array
     {
-        $sql = 'SELECT p.id, p.nombre, p.codigo_iso, p.moneda_oficial, p.codigo_moneda,
+        $sql = 'SELECT p.id, p.nombre, p.codigo_iso, p.moneda_oficial, p.simbolo_moneda, p.codigo_moneda,
                        COUNT(m.id) AS total_monedas,
                        COALESCE(SUM(m.cantidad), 0) AS total_piezas
                 FROM paises p
                 LEFT JOIN monedas m ON m.pais_id = p.id
-                GROUP BY p.id, p.nombre, p.codigo_iso, p.moneda_oficial, p.codigo_moneda
+                GROUP BY p.id, p.nombre, p.codigo_iso, p.moneda_oficial, p.simbolo_moneda, p.codigo_moneda
                 ORDER BY (COUNT(m.id) > 0) DESC, p.nombre ASC';
         return $this->db->query($sql)->fetchAll();
     }
@@ -40,7 +40,7 @@ final class Pais
     public function findById(int $id): ?array
     {
         $stmt = $this->db->prepare(
-            'SELECT id, nombre, codigo_iso, moneda_oficial, codigo_moneda FROM paises WHERE id = :id LIMIT 1'
+            'SELECT id, nombre, codigo_iso, moneda_oficial, simbolo_moneda, codigo_moneda FROM paises WHERE id = :id LIMIT 1'
         );
         $stmt->execute([':id' => $id]);
         $row = $stmt->fetch();
@@ -72,16 +72,18 @@ final class Pais
         string $nombre,
         ?string $codigoIso,
         ?string $monedaOficial = null,
+        ?string $simboloMoneda = null,
         ?string $codigoMoneda = null
     ): int {
         $stmt = $this->db->prepare(
-            'INSERT INTO paises (nombre, codigo_iso, moneda_oficial, codigo_moneda)
-             VALUES (:nombre, :codigo_iso, :moneda_oficial, :codigo_moneda)'
+            'INSERT INTO paises (nombre, codigo_iso, moneda_oficial, simbolo_moneda, codigo_moneda)
+             VALUES (:nombre, :codigo_iso, :moneda_oficial, :simbolo_moneda, :codigo_moneda)'
         );
         $stmt->execute([
             ':nombre'         => trim($nombre),
             ':codigo_iso'     => ($codigoIso !== null && $codigoIso !== '') ? mb_strtoupper(trim($codigoIso)) : null,
             ':moneda_oficial' => ($monedaOficial !== null && trim($monedaOficial) !== '') ? trim($monedaOficial) : null,
+            ':simbolo_moneda' => ($simboloMoneda !== null && trim($simboloMoneda) !== '') ? trim($simboloMoneda) : null,
             ':codigo_moneda'  => ($codigoMoneda !== null && trim($codigoMoneda) !== '') ? mb_strtoupper(trim($codigoMoneda)) : null,
         ]);
         return (int) $this->db->lastInsertId();
@@ -92,18 +94,20 @@ final class Pais
         string $nombre,
         ?string $codigoIso,
         ?string $monedaOficial = null,
+        ?string $simboloMoneda = null,
         ?string $codigoMoneda = null
     ): bool {
         $stmt = $this->db->prepare(
             'UPDATE paises
              SET nombre = :nombre, codigo_iso = :codigo_iso,
-                 moneda_oficial = :moneda_oficial, codigo_moneda = :codigo_moneda
+                 moneda_oficial = :moneda_oficial, simbolo_moneda = :simbolo_moneda, codigo_moneda = :codigo_moneda
              WHERE id = :id'
         );
         return $stmt->execute([
             ':nombre'         => trim($nombre),
             ':codigo_iso'     => ($codigoIso !== null && $codigoIso !== '') ? mb_strtoupper(trim($codigoIso)) : null,
             ':moneda_oficial' => ($monedaOficial !== null && trim($monedaOficial) !== '') ? trim($monedaOficial) : null,
+            ':simbolo_moneda' => ($simboloMoneda !== null && trim($simboloMoneda) !== '') ? trim($simboloMoneda) : null,
             ':codigo_moneda'  => ($codigoMoneda !== null && trim($codigoMoneda) !== '') ? mb_strtoupper(trim($codigoMoneda)) : null,
             ':id'             => $id,
         ]);

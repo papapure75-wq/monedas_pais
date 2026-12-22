@@ -78,6 +78,7 @@ foreach ($paises as $p) {
                         $pais['nombre'] . ' ' .
                         ($pais['codigo_iso'] ?? '') . ' ' .
                         ($pais['moneda_oficial'] ?? '') . ' ' .
+                        ($pais['simbolo_moneda'] ?? '') . ' ' .
                         ($pais['codigo_moneda'] ?? '')
                     );
                     ?>
@@ -108,6 +109,9 @@ foreach ($paises as $p) {
                         <td class="small">
                             <?php if (!empty($pais['moneda_oficial'])): ?>
                                 <span class="text-dark"><?= Url::e($pais['moneda_oficial']) ?></span>
+                                <?php if (!empty($pais['simbolo_moneda'])): ?>
+                                    <span class="badge text-bg-dark font-monospace ms-1" title="Símbolo corto"><?= Url::e($pais['simbolo_moneda']) ?></span>
+                                <?php endif; ?>
                                 <?php if (!empty($pais['codigo_moneda'])): ?>
                                     <span class="badge text-bg-light border text-muted font-monospace ms-1"><?= Url::e($pais['codigo_moneda']) ?></span>
                                 <?php endif; ?>
@@ -137,6 +141,7 @@ foreach ($paises as $p) {
                                     data-nombre="<?= Url::e($pais['nombre']) ?>"
                                     data-codigo-iso="<?= Url::e($pais['codigo_iso'] ?? '') ?>"
                                     data-moneda-oficial="<?= Url::e($pais['moneda_oficial'] ?? '') ?>"
+                                    data-simbolo-moneda="<?= Url::e($pais['simbolo_moneda'] ?? '') ?>"
                                     data-codigo-moneda="<?= Url::e($pais['codigo_moneda'] ?? '') ?>"
                                     title="Editar país"
                                 ><i class="bi bi-pencil-square"></i></button>
@@ -195,13 +200,17 @@ foreach ($paises as $p) {
                         </div>
                     </div>
                     <div class="row g-3 mb-0">
-                        <div class="col-12 col-sm-8">
+                        <div class="col-12 col-sm-6">
                             <label for="paisMonedaOficial" class="form-label small fw-semibold">Moneda Oficial</label>
-                            <input type="text" class="form-control" id="paisMonedaOficial" name="moneda_oficial" maxlength="100" placeholder="Ej. Euro francés, Bolívar">
+                            <input type="text" class="form-control" id="paisMonedaOficial" name="moneda_oficial" maxlength="100" placeholder="Ej. Bolívar, Euro francés">
                         </div>
-                        <div class="col-12 col-sm-4">
+                        <div class="col-6 col-sm-3">
+                            <label for="paisSimboloMoneda" class="form-label small fw-semibold">Símbolo / Corto</label>
+                            <input type="text" class="form-control font-monospace" id="paisSimboloMoneda" name="simbolo_moneda" maxlength="15" placeholder="Bs, €, $">
+                        </div>
+                        <div class="col-6 col-sm-3">
                             <label for="paisCodigoMoneda" class="form-label small fw-semibold">ISO 4217</label>
-                            <input type="text" class="form-control font-monospace text-uppercase" id="paisCodigoMoneda" name="codigo_moneda" maxlength="10" placeholder="EUR" data-uppercase>
+                            <input type="text" class="form-control font-monospace text-uppercase" id="paisCodigoMoneda" name="codigo_moneda" maxlength="10" placeholder="VES" data-uppercase>
                         </div>
                     </div>
                 </div>

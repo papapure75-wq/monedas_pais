@@ -75,6 +75,7 @@ function initSearchableSelects() {
             text: opt.textContent || '',
             norm: normalizeText(opt.textContent || ''),
             moneda: opt.getAttribute('data-moneda') || '',
+            simbolo: opt.getAttribute('data-simbolo') || '',
             codigoMoneda: opt.getAttribute('data-codigo-moneda') || '',
         }));
 
@@ -99,6 +100,7 @@ function initSearchableSelects() {
                     o.value = opt.value;
                     o.textContent = opt.text;
                     if (opt.moneda) o.setAttribute('data-moneda', opt.moneda);
+                    if (opt.simbolo) o.setAttribute('data-simbolo', opt.simbolo);
                     if (opt.codigoMoneda) o.setAttribute('data-codigo-moneda', opt.codigoMoneda);
                     if (opt.value === currentVal) o.selected = true;
                     select.appendChild(o);
@@ -115,34 +117,58 @@ function initSearchableSelects() {
 }
 
 /**
- * Autorrelleno inteligente de Denominación según el país elegido en el formulario de Monedas.
+ * Autorrelleno inteligente del símbolo corto de moneda según el país elegido
+ * y vista previa en vivo de "valor + moneda".
  */
 function initDenominacionAutofill() {
     const paisSelect = document.getElementById('pais_id');
-    const denomInput = document.getElementById('denominacion');
+    const valorInput = document.getElementById('valor_facial');
+    const unidadInput = document.getElementById('unidad_moneda');
     const hintBox = document.getElementById('monedaPaisHint');
     const hintText = document.getElementById('monedaPaisHintText');
     const applyBtn = document.getElementById('btnAplicarMonedaPais');
+    const previewBox = document.getElementById('denominacionPreview');
+    const previewText = document.getElementById('denominacionPreviewText');
 
-    if (!paisSelect || !denomInput || !hintBox || !hintText || !applyBtn) return;
+    if (!paisSelect || !valorInput || !unidadInput || !hintBox || !hintText || !applyBtn) return;
 
     const getSelectedCurrency = () => {
         const opt = paisSelect.options[paisSelect.selectedIndex];
         if (!opt || !opt.value) {
-            return { moneda: '', codigo: '' };
+            return { moneda: '', simbolo: '', codigo: '' };
         }
         return {
             moneda: (opt.getAttribute('data-moneda') || '').trim(),
+            simbolo: (opt.getAttribute('data-simbolo') || '').trim(),
             codigo: (opt.getAttribute('data-codigo-moneda') || '').trim(),
         };
     };
 
+    const updatePreview = () => {
+        if (!previewBox || !previewText) return;
+        const val = valorInput.value.trim();
+        const uni = unidadInput.value.trim();
+        if (val !== '' && uni !== '') {
+            previewText.textContent = `${val} ${uni}`;
+            previewBox.classList.remove('d-none');
+        } else {
+            previewText.textContent = '';
+            previewBox.classList.add('d-none');
+        }
+    };
+
     const updateHint = () => {
-        const { moneda, codigo } = getSelectedCurrency();
-        if (moneda !== '') {
-            hintText.textContent = codigo !== ''
-                ? `Moneda del país: ${moneda} (${codigo})`
-                : `Moneda del país: ${moneda}`;
+        const { moneda, simbolo, codigo } = getSelectedCurrency();
+        const shortSymbol = simbolo || codigo;
+
+        if (moneda !== '' || shortSymbol !== '') {
+            const parts = [];
+            if (shortSymbol !== '') parts.push(shortSymbol);
+            if (codigo !== '' && codigo !== shortSymbol) parts.push(codigo);
+            const suffix = parts.length > 0 ? ` (${parts.join(' · ')})` : '';
+
+            hintText.textContent = `Moneda del país: ${moneda || shortSymbol}${suffix}`;
+            applyBtn.textContent = shortSymbol !== '' ? `Aplicar ${shortSymbol}` : 'Aplicar';
             hintBox.classList.remove('d-none');
         } else {
             hintText.textContent = '';
@@ -151,32 +177,40 @@ function initDenominacionAutofill() {
     };
 
     paisSelect.addEventListener('change', () => {
-        const { moneda } = getSelectedCurrency();
+        const { simbolo, codigo } = getSelectedCurrency();
+        const shortSymbol = simbolo || codigo;
         updateHint();
 
-        const isAutofilled = denomInput.getAttribute('data-autofilled') === 'true';
-        if (moneda !== '' && (denomInput.value.trim() === '' || isAutofilled)) {
-            denomInput.value = moneda;
-            denomInput.setAttribute('data-autofilled', 'true');
-            denomInput.classList.remove('is-invalid');
+        const isAutofilled = unidadInput.getAttribute('data-autofilled') === 'true';
+        if (shortSymbol !== '' && (unidadInput.value.trim() === '' || isAutofilled)) {
+            unidadInput.value = shortSymbol;
+            unidadInput.setAttribute('data-autofilled', 'true');
+            unidadInput.classList.remove('is-invalid');
         }
+        updatePreview();
     });
 
-    denomInput.addEventListener('input', () => {
-        denomInput.setAttribute('data-autofilled', 'false');
+    unidadInput.addEventListener('input', () => {
+        unidadInput.setAttribute('data-autofilled', 'false');
+        updatePreview();
     });
+
+    valorInput.addEventListener('input', updatePreview);
 
     applyBtn.addEventListener('click', () => {
-        const { moneda } = getSelectedCurrency();
-        if (moneda === '') return;
-        denomInput.value = moneda;
-        denomInput.setAttribute('data-autofilled', 'true');
-        denomInput.classList.remove('is-invalid');
-        denomInput.focus();
+        const { simbolo, codigo } = getSelectedCurrency();
+        const shortSymbol = simbolo || codigo;
+        if (shortSymbol === '') return;
+
+        unidadInput.value = shortSymbol;
+        unidadInput.setAttribute('data-autofilled', 'true');
+        unidadInput.classList.remove('is-invalid');
+        updatePreview();
+        unidadInput.focus();
     });
 
-    // Inicializar línea de ayuda al cargar (ej. editar.php) sin sobrescribir valor existente
     updateHint();
+    updatePreview();
 }
 
 function initFormValidation() {
@@ -251,7 +285,8 @@ function initFormValidation() {
                 }
             } else if (formType === 'moneda') {
                 const paisSelect = form.querySelector('select[name="pais_id"]');
-                const denomInput = form.querySelector('input[name="denominacion"]');
+                const valorInput = form.querySelector('input[name="valor_facial"]');
+                const unidadInput = form.querySelector('input[name="unidad_moneda"]');
                 const anioInput = form.querySelector('input[name="anio"]');
                 const cantidadInput = form.querySelector('input[name="cantidad"]');
                 const repetidasInput = form.querySelector('input[name="repetidas"]');
@@ -260,9 +295,13 @@ function initFormValidation() {
                     paisSelect.classList.add('is-invalid');
                     errors.push('Selecciona un país.');
                 }
-                if (denomInput && denomInput.value.trim() === '') {
-                    denomInput.classList.add('is-invalid');
-                    errors.push('Ingresa la denominación de la moneda.');
+                if (valorInput && valorInput.value.trim() === '') {
+                    valorInput.classList.add('is-invalid');
+                    errors.push('Ingresa el valor de la moneda (ej. 5, 25, 0.50).');
+                }
+                if (unidadInput && unidadInput.value.trim() === '') {
+                    unidadInput.classList.add('is-invalid');
+                    errors.push('Ingresa la moneda o símbolo corto (ej. Bs, €, $).');
                 }
                 if (anioInput && anioInput.value.trim() !== '') {
                     const anio = parseInt(anioInput.value, 10);
@@ -389,6 +428,7 @@ function initPaisesTableAndModals() {
             const nombreEl = document.getElementById('paisNombre');
             const isoEl = document.getElementById('paisCodigoIso');
             const monedaEl = document.getElementById('paisMonedaOficial');
+            const simboloEl = document.getElementById('paisSimboloMoneda');
             const codMonedaEl = document.getElementById('paisCodigoMoneda');
             const alertEl = form ? form.querySelector('[data-form-alert]') : null;
 
@@ -402,6 +442,7 @@ function initPaisesTableAndModals() {
                 if (nombreEl) nombreEl.value = trigger.getAttribute('data-nombre') || '';
                 if (isoEl) isoEl.value = (trigger.getAttribute('data-codigo-iso') || '').toUpperCase();
                 if (monedaEl) monedaEl.value = trigger.getAttribute('data-moneda-oficial') || '';
+                if (simboloEl) simboloEl.value = trigger.getAttribute('data-simbolo-moneda') || '';
                 if (codMonedaEl) codMonedaEl.value = (trigger.getAttribute('data-codigo-moneda') || '').toUpperCase();
             } else {
                 if (form && form.getAttribute('data-create-url')) form.action = form.getAttribute('data-create-url');
@@ -410,6 +451,7 @@ function initPaisesTableAndModals() {
                 if (nombreEl) nombreEl.value = '';
                 if (isoEl) isoEl.value = '';
                 if (monedaEl) monedaEl.value = '';
+                if (simboloEl) simboloEl.value = '';
                 if (codMonedaEl) codMonedaEl.value = '';
             }
         });

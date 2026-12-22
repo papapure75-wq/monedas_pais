@@ -37,6 +37,7 @@ final class PaisController extends Controller
         $nombre        = trim((string) ($_POST['nombre'] ?? ''));
         $codigoIso     = mb_strtoupper(trim((string) ($_POST['codigo_iso'] ?? '')));
         $monedaOficial = trim((string) ($_POST['moneda_oficial'] ?? ''));
+        $simboloMoneda = trim((string) ($_POST['simbolo_moneda'] ?? ''));
         $codigoMoneda  = mb_strtoupper(trim((string) ($_POST['codigo_moneda'] ?? '')));
 
         if ($nombre === '' || mb_strlen($nombre) < 2 || mb_strlen($nombre) > 100) {
@@ -49,6 +50,10 @@ final class PaisController extends Controller
         }
         if (mb_strlen($monedaOficial) > 100) {
             $this->flash('danger', 'La moneda oficial no puede exceder los 100 caracteres.');
+            $this->redirect('/paises');
+        }
+        if (mb_strlen($simboloMoneda) > 15) {
+            $this->flash('danger', 'El símbolo corto no puede exceder los 15 caracteres.');
             $this->redirect('/paises');
         }
         if ($codigoMoneda !== '' && (mb_strlen($codigoMoneda) > 10 || !preg_match('/^[A-Z0-9-]+$/', $codigoMoneda))) {
@@ -66,6 +71,7 @@ final class PaisController extends Controller
             $nombre,
             $codigoIso === '' ? null : $codigoIso,
             $monedaOficial === '' ? null : $monedaOficial,
+            $simboloMoneda === '' ? null : $simboloMoneda,
             $codigoMoneda === '' ? null : $codigoMoneda
         );
         $this->flash('success', 'País "' . $nombre . '" registrado correctamente.');
@@ -85,6 +91,7 @@ final class PaisController extends Controller
         $nombre        = trim((string) ($_POST['nombre'] ?? ''));
         $codigoIso     = mb_strtoupper(trim((string) ($_POST['codigo_iso'] ?? '')));
         $monedaOficial = trim((string) ($_POST['moneda_oficial'] ?? ''));
+        $simboloMoneda = trim((string) ($_POST['simbolo_moneda'] ?? ''));
         $codigoMoneda  = mb_strtoupper(trim((string) ($_POST['codigo_moneda'] ?? '')));
 
         if ($id <= 0 || $nombre === '' || mb_strlen($nombre) < 2 || mb_strlen($nombre) > 100) {
@@ -97,6 +104,10 @@ final class PaisController extends Controller
         }
         if (mb_strlen($monedaOficial) > 100) {
             $this->flash('danger', 'La moneda oficial no puede exceder los 100 caracteres.');
+            $this->redirect('/paises');
+        }
+        if (mb_strlen($simboloMoneda) > 15) {
+            $this->flash('danger', 'El símbolo corto no puede exceder los 15 caracteres.');
             $this->redirect('/paises');
         }
         if ($codigoMoneda !== '' && (mb_strlen($codigoMoneda) > 10 || !preg_match('/^[A-Z0-9-]+$/', $codigoMoneda))) {
@@ -119,6 +130,7 @@ final class PaisController extends Controller
             $nombre,
             $codigoIso === '' ? null : $codigoIso,
             $monedaOficial === '' ? null : $monedaOficial,
+            $simboloMoneda === '' ? null : $simboloMoneda,
             $codigoMoneda === '' ? null : $codigoMoneda
         );
         $this->flash('success', 'País "' . $nombre . '" actualizado correctamente.');

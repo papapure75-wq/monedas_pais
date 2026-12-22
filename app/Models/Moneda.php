@@ -166,10 +166,10 @@ final class Moneda
     {
         $stmt = $this->db->prepare(
             'INSERT INTO monedas (
-                pais_id, album_id, denominacion, anio, cantidad, repetidas,
+                pais_id, album_id, denominacion, valor_facial, unidad_moneda, anio, cantidad, repetidas,
                 imagen_anverso, imagen_reverso, descripcion, usuario_id
              ) VALUES (
-                :pais_id, :album_id, :denominacion, :anio, :cantidad, :repetidas,
+                :pais_id, :album_id, :denominacion, :valor_facial, :unidad_moneda, :anio, :cantidad, :repetidas,
                 :imagen_anverso, :imagen_reverso, :descripcion, :usuario_id
              )'
         );
@@ -177,6 +177,8 @@ final class Moneda
             ':pais_id'        => (int) $data['pais_id'],
             ':album_id'       => $data['album_id'] ?? null,
             ':denominacion'   => $data['denominacion'],
+            ':valor_facial'   => $data['valor_facial'] ?? null,
+            ':unidad_moneda'  => $data['unidad_moneda'] ?? null,
             ':anio'           => $data['anio'] !== null ? (int) $data['anio'] : null,
             ':cantidad'       => (int) $data['cantidad'],
             ':repetidas'      => (int) $data['repetidas'],
@@ -193,6 +195,7 @@ final class Moneda
         $stmt = $this->db->prepare(
             'UPDATE monedas SET
                 pais_id = :pais_id, album_id = :album_id, denominacion = :denominacion,
+                valor_facial = :valor_facial, unidad_moneda = :unidad_moneda,
                 anio = :anio, cantidad = :cantidad, repetidas = :repetidas,
                 imagen_anverso = :imagen_anverso, imagen_reverso = :imagen_reverso,
                 descripcion = :descripcion
@@ -202,6 +205,8 @@ final class Moneda
             ':pais_id'        => (int) $data['pais_id'],
             ':album_id'       => $data['album_id'] ?? null,
             ':denominacion'   => $data['denominacion'],
+            ':valor_facial'   => $data['valor_facial'] ?? null,
+            ':unidad_moneda'  => $data['unidad_moneda'] ?? null,
             ':anio'           => $data['anio'] !== null ? (int) $data['anio'] : null,
             ':cantidad'       => (int) $data['cantidad'],
             ':repetidas'      => (int) $data['repetidas'],

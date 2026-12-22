@@ -45,6 +45,7 @@ $currentReversoUrl = $currentReversoUrl ?? null;
                             <option
                                 value="<?= (int) $p['id'] ?>"
                                 data-moneda="<?= Url::e($p['moneda_oficial'] ?? '') ?>"
+                                data-simbolo="<?= Url::e($p['simbolo_moneda'] ?? '') ?>"
                                 data-codigo-moneda="<?= Url::e($p['codigo_moneda'] ?? '') ?>"
                                 <?= (int) $formData['pais_id'] === (int) $p['id'] ? 'selected' : '' ?>
                             >
@@ -67,44 +68,67 @@ $currentReversoUrl = $currentReversoUrl ?? null;
                     </select>
                 </div>
 
-                <!-- Denominación -->
-                <div class="col-12 col-md-6">
-                    <label for="denominacion" class="form-label small fw-semibold">Denominación <span class="text-danger">*</span></label>
+                <!-- Valor + Moneda + Año + Cantidad + Repetidas en la misma fila -->
+                <div class="col-6 col-md-3">
+                    <label for="valor_facial" class="form-label small fw-semibold">Valor <span class="text-danger">*</span></label>
                     <input
                         type="text"
                         class="form-control"
-                        id="denominacion"
-                        name="denominacion"
-                        maxlength="100"
-                        value="<?= Url::e($formData['denominacion']) ?>"
-                        data-autofilled="<?= $formData['denominacion'] === '' ? 'true' : 'false' ?>"
-                        placeholder="Ej. 5 Bolívares, 2 Euro francés, 25 Centavos"
+                        id="valor_facial"
+                        name="valor_facial"
+                        maxlength="40"
+                        value="<?= Url::e($formData['valor_facial']) ?>"
+                        placeholder="Ej. 5, 25, 0.50, 1/2"
                         required
                     >
-                    <div id="monedaPaisHint" class="form-text d-none d-flex align-items-center justify-content-between gap-2 mt-1">
-                        <span id="monedaPaisHintText"></span>
-                        <button type="button" id="btnAplicarMonedaPais" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold">
-                            <i class="bi bi-arrow-counterclockwise me-1"></i>Aplicar
-                        </button>
-                    </div>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <label for="unidad_moneda" class="form-label small fw-semibold">Moneda <span class="text-danger">*</span></label>
+                    <input
+                        type="text"
+                        class="form-control font-monospace"
+                        id="unidad_moneda"
+                        name="unidad_moneda"
+                        maxlength="25"
+                        value="<?= Url::e($formData['unidad_moneda']) ?>"
+                        data-autofilled="<?= $formData['unidad_moneda'] === '' ? 'true' : 'false' ?>"
+                        placeholder="Ej. Bs, €, $"
+                        required
+                    >
                 </div>
 
                 <!-- Año -->
-                <div class="col-12 col-sm-4 col-md-2">
+                <div class="col-4 col-md-2">
                     <label for="anio" class="form-label small fw-semibold">Año</label>
                     <input type="number" class="form-control" id="anio" name="anio" min="-3000" max="2100" step="1" value="<?= Url::e((string) $formData['anio']) ?>" placeholder="Ej. 1998">
                 </div>
 
                 <!-- Cantidad Total -->
-                <div class="col-6 col-sm-4 col-md-2">
+                <div class="col-4 col-md-2">
                     <label for="cantidad" class="form-label small fw-semibold">Cantidad Total <span class="text-danger">*</span></label>
                     <input type="number" class="form-control" id="cantidad" name="cantidad" min="1" step="1" value="<?= Url::e((string) $formData['cantidad']) ?>" required>
                 </div>
 
                 <!-- Repetidas -->
-                <div class="col-6 col-sm-4 col-md-2">
+                <div class="col-4 col-md-2">
                     <label for="repetidas" class="form-label small fw-semibold">Repetidas <span class="text-danger">*</span></label>
                     <input type="number" class="form-control" id="repetidas" name="repetidas" min="0" step="1" value="<?= Url::e((string) $formData['repetidas']) ?>" required>
+                </div>
+
+                <!-- Línea de ayuda y vista previa -->
+                <div class="col-12 mt-1">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small">
+                        <div id="monedaPaisHint" class="text-muted d-none d-inline-flex align-items-center gap-2">
+                            <span id="monedaPaisHintText"></span>
+                            <button type="button" id="btnAplicarMonedaPais" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size: 0.78rem;">
+                                Aplicar
+                            </button>
+                        </div>
+                        <div id="denominacionPreview" class="text-muted d-none">
+                            Se guardará como: <strong class="text-dark" id="denominacionPreviewText"></strong>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Descripción -->

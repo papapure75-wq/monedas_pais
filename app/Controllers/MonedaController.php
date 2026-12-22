@@ -116,13 +116,14 @@ final class MonedaController extends Controller
             'paises'     => $paisModel->all(),
             'albumes'    => $albumModel->all(),
             'formData'   => [
-                'pais_id'      => 0,
-                'album_id'     => $preselectedAlbum,
-                'denominacion' => '',
-                'anio'         => '',
-                'cantidad'     => '1',
-                'repetidas'    => '0',
-                'descripcion'  => '',
+                'pais_id'       => 0,
+                'album_id'      => $preselectedAlbum,
+                'valor_facial'  => '',
+                'unidad_moneda' => '',
+                'anio'          => '',
+                'cantidad'      => '1',
+                'repetidas'     => '0',
+                'descripcion'   => '',
             ],
         ], 'main');
     }
@@ -174,6 +175,8 @@ final class MonedaController extends Controller
                     'pais_id'        => $formData['pais_id'],
                     'album_id'       => $formData['album_id_int'],
                     'denominacion'   => $formData['denominacion'],
+                    'valor_facial'   => $formData['valor_facial'],
+                    'unidad_moneda'  => $formData['unidad_moneda'],
                     'anio'           => $formData['anio_int'],
                     'cantidad'       => (int) $formData['cantidad'],
                     'repetidas'      => (int) $formData['repetidas'],
@@ -236,13 +239,14 @@ final class MonedaController extends Controller
             'currentAnversoUrl' => self::imageUrl($moneda['imagen_anverso']),
             'currentReversoUrl' => self::imageUrl($moneda['imagen_reverso']),
             'formData'          => [
-                'pais_id'      => (int) $moneda['pais_id'],
-                'album_id'     => $moneda['album_id'] !== null ? (string) $moneda['album_id'] : '',
-                'denominacion' => (string) $moneda['denominacion'],
-                'anio'         => $moneda['anio'] !== null ? (string) $moneda['anio'] : '',
-                'cantidad'     => (string) $moneda['cantidad'],
-                'repetidas'    => (string) $moneda['repetidas'],
-                'descripcion'  => (string) ($moneda['descripcion'] ?? ''),
+                'pais_id'       => (int) $moneda['pais_id'],
+                'album_id'      => $moneda['album_id'] !== null ? (string) $moneda['album_id'] : '',
+                'valor_facial'  => (string) ($moneda['valor_facial'] ?? $moneda['denominacion']),
+                'unidad_moneda' => (string) ($moneda['unidad_moneda'] ?? ''),
+                'anio'          => $moneda['anio'] !== null ? (string) $moneda['anio'] : '',
+                'cantidad'      => (string) $moneda['cantidad'],
+                'repetidas'     => (string) $moneda['repetidas'],
+                'descripcion'   => (string) ($moneda['descripcion'] ?? ''),
             ],
         ], 'main');
     }
@@ -323,6 +327,8 @@ final class MonedaController extends Controller
                     'pais_id'        => $formData['pais_id'],
                     'album_id'       => $formData['album_id_int'],
                     'denominacion'   => $formData['denominacion'],
+                    'valor_facial'   => $formData['valor_facial'],
+                    'unidad_moneda'  => $formData['unidad_moneda'],
                     'anio'           => $formData['anio_int'],
                     'cantidad'       => (int) $formData['cantidad'],
                     'repetidas'      => (int) $formData['repetidas'],
@@ -428,14 +434,19 @@ final class MonedaController extends Controller
 
     private function validateInput(array $post, Pais $paisModel, Album $albumModel): array
     {
+        $valorFacial  = trim((string) ($post['valor_facial'] ?? ''));
+        $unidadMoneda = trim((string) ($post['unidad_moneda'] ?? ''));
+
         $data = [
-            'pais_id'      => (int) ($post['pais_id'] ?? 0),
-            'album_id'     => trim((string) ($post['album_id'] ?? '')),
-            'denominacion' => trim((string) ($post['denominacion'] ?? '')),
-            'anio'         => trim((string) ($post['anio'] ?? '')),
-            'cantidad'     => trim((string) ($post['cantidad'] ?? '1')),
-            'repetidas'    => trim((string) ($post['repetidas'] ?? '0')),
-            'descripcion'  => trim((string) ($post['descripcion'] ?? '')),
+            'pais_id'       => (int) ($post['pais_id'] ?? 0),
+            'album_id'      => trim((string) ($post['album_id'] ?? '')),
+            'valor_facial'  => $valorFacial,
+            'unidad_moneda' => $unidadMoneda,
+            'denominacion'  => trim($valorFacial . ' ' . $unidadMoneda),
+            'anio'          => trim((string) ($post['anio'] ?? '')),
+            'cantidad'      => trim((string) ($post['cantidad'] ?? '1')),
+            'repetidas'     => trim((string) ($post['repetidas'] ?? '0')),
+            'descripcion'   => trim((string) ($post['descripcion'] ?? '')),
         ];
 
         $errors = [];
@@ -453,8 +464,12 @@ final class MonedaController extends Controller
             }
         }
 
-        if ($data['denominacion'] === '' || mb_strlen($data['denominacion']) > 100) {
-            $errors[] = 'La denominación es obligatoria (máx. 100 caracteres).';
+        if ($valorFacial === '' || mb_strlen($valorFacial) > 40) {
+            $errors[] = 'El valor de la moneda es obligatorio (máx. 40 caracteres, ej. 5, 25, 0.50).';
+        }
+
+        if ($unidadMoneda === '' || mb_strlen($unidadMoneda) > 25) {
+            $errors[] = 'La moneda / símbolo es obligatoria (máx. 25 caracteres, ej. Bs, €, $).';
         }
 
         $anioInt = null;
