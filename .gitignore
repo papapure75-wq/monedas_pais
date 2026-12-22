@@ -1,0 +1,22 @@
+# Credenciales locales y bloqueo del instalador
+/config/db.local.php
+/config/installed.lock
+
+# Fotografías subidas localmente (manteniendo la estructura con .gitkeep)
+/uploads/monedas/*
+!/uploads/monedas/.gitkeep
+
+# Variables de entorno y logs
+.env
+.env.*
+*.log
+
+# Archivos de sistema operativo y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
