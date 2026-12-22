@@ -119,8 +119,32 @@ final class Moneda
         return $row ?: null;
     }
 
-    public function paginate(array $f, int $page = 1, int $perPage = 20): array
+    public const ALLOWED_PER_PAGE = [25, 50, 100];
+
+    public const ORDER_OPTIONS = [
+        'recientes'     => 'Más recientes',
+        'pais_asc'      => 'País (A–Z)',
+        'pais_desc'     => 'País (Z–A)',
+        'anio_asc'      => 'Año (más antiguo)',
+        'anio_desc'     => 'Año (más reciente)',
+        'cantidad_desc' => 'Mayor cantidad',
+    ];
+
+    public function paginate(array $f, int $page = 1, int $perPage = 25, string $orden = 'recientes'): array
     {
+        if (!in_array($perPage, self::ALLOWED_PER_PAGE, true)) {
+            $perPage = 25;
+        }
+
+        $orderBySql = match ($orden) {
+            'pais_asc'      => 'p.nombre ASC, m.anio ASC, m.id ASC',
+            'pais_desc'     => 'p.nombre DESC, m.anio DESC, m.id DESC',
+            'anio_asc'      => 'm.anio ASC, p.nombre ASC, m.id ASC',
+            'anio_desc'     => 'm.anio DESC, p.nombre ASC, m.id DESC',
+            'cantidad_desc' => 'm.cantidad DESC, p.nombre ASC, m.id DESC',
+            default         => 'm.creado_en DESC, m.id DESC',
+        };
+
         [$whereSql, $params] = $this->buildFilters($f);
 
         $countSql = "SELECT COUNT(*)
@@ -143,7 +167,7 @@ final class Moneda
                 INNER JOIN paises p ON p.id = m.pais_id
                 LEFT JOIN albumes a ON a.id = m.album_id
                 {$whereSql}
-                ORDER BY m.creado_en DESC, m.id DESC
+                ORDER BY {$orderBySql}
                 LIMIT :limit OFFSET :offset";
 
         $stmt = $this->db->prepare($sql);
@@ -158,7 +182,9 @@ final class Moneda
             'items'      => $stmt->fetchAll(),
             'total'      => $total,
             'page'       => $page,
+            'perPage'    => $perPage,
             'totalPages' => $totalPages,
+            'offset'     => $offset,
         ];
     }
 

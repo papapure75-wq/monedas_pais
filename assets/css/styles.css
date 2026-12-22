@@ -450,7 +450,54 @@ h1, .h1, .cs-serif {
 }
 
 .cs-table tbody tr:hover {
-    background-color: #F8FAFD;
+    background-color: var(--cs-navy-tint);
+}
+
+.cs-table-compact thead th {
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+}
+
+.cs-table-compact tbody td {
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+}
+
+.cs-tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+.coin-thumb-sm {
+    width: 42px;
+    height: 42px;
+    object-fit: cover;
+    background-color: var(--cs-navy-tint);
+    border: 1.5px solid var(--cs-border-gold);
+    border-radius: 10px;
+}
+
+.coin-gallery-media-compact {
+    height: 130px;
+}
+
+.coin-gallery-media-compact img {
+    max-height: 112px;
+}
+
+.pagination .page-link {
+    color: var(--cs-navy);
+    border-color: var(--cs-border);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--cs-navy);
+    border-color: var(--cs-navy);
+    color: #FFFFFF;
+}
+
+.pagination .page-link:hover {
+    background-color: var(--cs-navy-tint);
+    color: var(--cs-navy);
 }
 
 .modal-content {

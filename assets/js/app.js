@@ -863,30 +863,39 @@ function initCountUp() {
 }
 
 /**
- * Alternar entre Vista Galería y Vista Tabla en /monedas con persistencia.
+ * Alternar entre Vista Tabla (predeterminada) y Vista Galería en /monedas con persistencia.
  */
 function initMonedasViewToggle() {
     const buttons = document.querySelectorAll('[data-monedas-view]');
     const galleryEl = document.getElementById('monedasGalleryView');
     const tableEl = document.getElementById('monedasTableView');
+
+    // Envío automático al cambiar Ordenar por / Mostrar por página
+    document.querySelectorAll('[data-auto-submit]').forEach((select) => {
+        select.addEventListener('change', () => {
+            const form = select.closest('form');
+            if (form) form.submit();
+        });
+    });
+
     if (buttons.length === 0 || !galleryEl || !tableEl) return;
 
     const applyView = (view) => {
-        const isTable = view === 'table';
-        galleryEl.classList.toggle('d-none', isTable);
-        tableEl.classList.toggle('d-none', !isTable);
+        const isGallery = view === 'galeria';
+        tableEl.classList.toggle('d-none', isGallery);
+        galleryEl.classList.toggle('d-none', !isGallery);
 
         buttons.forEach((btn) => {
-            const active = btn.getAttribute('data-monedas-view') === (isTable ? 'table' : 'gallery');
+            const active = btn.getAttribute('data-monedas-view') === (isGallery ? 'galeria' : 'tabla');
             btn.classList.toggle('btn-cs-navy', active);
             btn.classList.toggle('text-muted', !active);
         });
     };
 
-    let savedView = 'gallery';
+    let savedView = 'tabla';
     try {
-        const stored = localStorage.getItem('cs_monedas_view');
-        if (stored === 'table' || stored === 'gallery') savedView = stored;
+        const stored = localStorage.getItem('cs_monedas_view_v2');
+        if (stored === 'tabla' || stored === 'galeria') savedView = stored;
     } catch (_) {
         // Ignorar
     }
@@ -895,10 +904,10 @@ function initMonedasViewToggle() {
 
     buttons.forEach((btn) => {
         btn.addEventListener('click', () => {
-            const view = btn.getAttribute('data-monedas-view') || 'gallery';
+            const view = btn.getAttribute('data-monedas-view') || 'tabla';
             applyView(view);
             try {
-                localStorage.setItem('cs_monedas_view', view);
+                localStorage.setItem('cs_monedas_view_v2', view);
             } catch (_) {
                 // Ignorar
             }

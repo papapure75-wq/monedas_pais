@@ -7,8 +7,8 @@ use App\Core\Url;
 
 $hasActiveFilters = $activeFilters !== [];
 
-$buildPageUrl = static function (int $targetPage) use ($activeFilters): string {
-    $query = array_merge($activeFilters, ['page' => $targetPage]);
+$buildPageUrl = static function (int $targetPage) use ($queryParams): string {
+    $query = array_merge($queryParams, ['page' => $targetPage]);
     return Url::to('/monedas?' . http_build_query($query));
 };
 
@@ -21,43 +21,66 @@ $albumNameById = [];
 foreach ($albumes as $a) {
     $albumNameById[(int) $a['id']] = $a['nombre'];
 }
+
+$rangeStart = $totalRows > 0 ? ($offset + 1) : 0;
+$rangeEnd   = $totalRows > 0 ? min($totalRows, $offset + count($monedas)) : 0;
+
+// Ventana deslizante para paginación escalable (1 ... p-2..p+2 ... totalPages)
+$pageItems = [];
+if ($totalPages > 1) {
+    $windowStart = max(2, $page - 2);
+    $windowEnd   = min($totalPages - 1, $page + 2);
+
+    $pageItems[] = 1;
+    if ($windowStart > 2) {
+        $pageItems[] = '...';
+    }
+    for ($p = $windowStart; $p <= $windowEnd; $p++) {
+        $pageItems[] = $p;
+    }
+    if ($windowEnd < $totalPages - 1) {
+        $pageItems[] = '...';
+    }
+    if ($totalPages > 1) {
+        $pageItems[] = $totalPages;
+    }
+}
 ?>
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div>
-        <h1 class="h3 fw-bold text-navy mb-1">Inventario de Monedas</h1>
-        <p class="text-muted mb-0">Explora, busca y organiza todas las piezas de tu colección personal.</p>
+        <h1 class="h4 fw-bold text-navy mb-0">Inventario de Monedas</h1>
+        <p class="text-muted small mb-0">Explora, filtra y ordena toda tu colección personal.</p>
     </div>
-    <div class="d-flex flex-wrap align-items-center gap-2">
-        <!-- Selector Galería / Tabla -->
-        <div class="btn-group btn-group-sm bg-white p-1 rounded-3 border shadow-sm" role="group" aria-label="Cambiar vista">
-            <button type="button" class="btn btn-sm rounded-2 border-0" data-monedas-view="gallery" title="Vista Galería">
-                <i class="bi bi-grid-3x3-gap me-1"></i>Galería
-            </button>
-            <button type="button" class="btn btn-sm rounded-2 border-0" data-monedas-view="table" title="Vista Tabla">
-                <i class="bi bi-list-ul me-1"></i>Tabla
-            </button>
-        </div>
 
-        <?php if (Auth::can('monedas.crear')): ?>
-        <a href="<?= Url::e(Url::to('/monedas/crear')) ?>" class="btn btn-cs-gold d-inline-flex align-items-center gap-2">
-            <i class="bi bi-plus-lg"></i><span>Nueva Moneda</span>
-        </a>
-        <?php endif; ?>
+    <!-- Interruptor limpio [Tabla | Galería] (Tabla predeterminada) -->
+    <div class="btn-group btn-group-sm bg-white p-1 rounded-3 border shadow-sm" role="group" aria-label="Cambiar vista">
+        <button type="button" class="btn btn-sm rounded-2 border-0 btn-cs-navy" data-monedas-view="tabla" title="Vista Tabla">
+            <i class="bi bi-list-ul me-1"></i>Tabla
+        </button>
+        <button type="button" class="btn btn-sm rounded-2 border-0 text-muted" data-monedas-view="galeria" title="Vista Galería">
+            <i class="bi bi-grid-3x3-gap me-1"></i>Galería
+        </button>
     </div>
 </div>
 
-<!-- Barra de filtros combinables -->
-<div class="cs-card mb-4">
-    <div class="card-body p-3 p-lg-4">
-        <form method="GET" action="<?= Url::e(Url::to('/monedas')) ?>" class="row g-3 align-items-end">
+<!-- Barra de filtros compacta -->
+<div class="cs-card mb-3">
+    <div class="card-body p-3">
+        <form method="GET" action="<?= Url::e(Url::to('/monedas')) ?>" class="row g-2 align-items-end">
             <?php if (!Url::usePrettyUrls()): ?>
                 <input type="hidden" name="route" value="/monedas">
             <?php endif; ?>
+            <?php if ($orden !== 'recientes'): ?>
+                <input type="hidden" name="orden" value="<?= Url::e($orden) ?>">
+            <?php endif; ?>
+            <?php if ($perPage !== 25): ?>
+                <input type="hidden" name="per_page" value="<?= $perPage ?>">
+            <?php endif; ?>
 
             <div class="col-12 col-lg-4">
-                <label for="filterQ" class="form-label small fw-semibold text-navy mb-1">Buscar en toda la colección</label>
-                <div class="input-group">
+                <label for="filterQ" class="form-label small fw-semibold text-navy mb-1">Buscar</label>
+                <div class="input-group input-group-sm">
                     <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
                     <input type="search" id="filterQ" name="q" class="form-control border-start-0" value="<?= Url::e($filters['q']) ?>" placeholder="País, denominación, año, álbum o descripción...">
                 </div>
@@ -65,20 +88,22 @@ foreach ($albumes as $a) {
 
             <div class="col-12 col-sm-6 col-lg-3">
                 <label for="filterPais" class="form-label small fw-semibold text-navy mb-1">País</label>
-                <input type="search" class="form-control form-control-sm mb-1" placeholder="Filtrar país..." data-select-search="filterPais">
-                <select id="filterPais" name="pais_id" class="form-select form-select-sm">
-                    <option value="">Todos los países</option>
-                    <?php foreach ($paises as $p): ?>
-                        <option value="<?= (int) $p['id'] ?>" <?= $filters['pais_id'] === (int) $p['id'] ? 'selected' : '' ?>>
-                            <?= Url::e($p['nombre']) ?><?= !empty($p['codigo_iso']) ? ' (' . Url::e($p['codigo_iso']) . ')' : '' ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
+                <div class="d-flex gap-1">
+                    <input type="search" class="form-control form-control-sm" style="max-width: 110px;" placeholder="Filtrar..." data-select-search="filterPais" aria-label="Filtrar lista de países">
+                    <select id="filterPais" name="pais_id" class="form-select form-select-sm">
+                        <option value="">Todos</option>
+                        <?php foreach ($paises as $p): ?>
+                            <option value="<?= (int) $p['id'] ?>" <?= $filters['pais_id'] === (int) $p['id'] ? 'selected' : '' ?>>
+                                <?= Url::e($p['nombre']) ?><?= !empty($p['codigo_iso']) ? ' (' . Url::e($p['codigo_iso']) . ')' : '' ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
             </div>
 
-            <div class="col-12 col-sm-6 col-lg-3">
+            <div class="col-12 col-sm-6 col-lg-2">
                 <label for="filterAlbum" class="form-label small fw-semibold text-navy mb-1">Álbum</label>
-                <select id="filterAlbum" name="album_id" class="form-select">
+                <select id="filterAlbum" name="album_id" class="form-select form-select-sm">
                     <option value="">Todos los álbumes</option>
                     <?php foreach ($albumes as $a): ?>
                         <option value="<?= (int) $a['id'] ?>" <?= $filters['album_id'] === (int) $a['id'] ? 'selected' : '' ?>>
@@ -88,56 +113,85 @@ foreach ($albumes as $a) {
                 </select>
             </div>
 
-            <div class="col-12 col-sm-6 col-lg-2">
+            <div class="col-6 col-sm-4 col-lg-1">
                 <label for="filterAnio" class="form-label small fw-semibold text-navy mb-1">Año</label>
-                <input type="number" id="filterAnio" name="anio" class="form-control" value="<?= Url::e($filters['anio']) ?>" placeholder="Ej. 1998">
+                <input type="number" id="filterAnio" name="anio" class="form-control form-control-sm" value="<?= Url::e($filters['anio']) ?>" placeholder="1998">
             </div>
 
-            <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-3 pt-1">
+            <div class="col-6 col-sm-8 col-lg-2 d-flex align-items-center justify-content-end gap-2">
+                <?php if ($hasActiveFilters): ?>
+                    <a href="<?= Url::e(Url::to('/monedas')) ?>" class="btn btn-sm btn-cs-outline-navy" title="Limpiar filtros"><i class="bi bi-x-lg"></i></a>
+                <?php endif; ?>
+                <button type="submit" class="btn btn-sm btn-cs-navy flex-grow-1 flex-lg-grow-0 px-3"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+            </div>
+
+            <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 pt-1">
                 <div class="form-check form-switch m-0">
                     <input class="form-check-input" type="checkbox" role="switch" id="filterRepetidas" name="solo_repetidas" value="1" <?= $filters['solo_repetidas'] ? 'checked' : '' ?>>
                     <label class="form-check-label small fw-semibold text-navy" for="filterRepetidas">Solo con repetidas disponibles</label>
                 </div>
 
-                <div class="d-flex align-items-center gap-2">
-                    <?php if ($hasActiveFilters): ?>
-                        <a href="<?= Url::e(Url::to('/monedas')) ?>" class="btn btn-sm btn-cs-outline-navy"><i class="bi bi-x-circle me-1"></i>Limpiar</a>
-                    <?php endif; ?>
-                    <button type="submit" class="btn btn-sm btn-cs-navy px-3"><i class="bi bi-funnel me-1"></i>Filtrar</button>
-                </div>
+                <?php if ($hasActiveFilters): ?>
+                    <div class="d-flex flex-wrap align-items-center gap-1">
+                        <?php if ($filters['q'] !== ''): ?>
+                            <span class="badge badge-cs-navy rounded-pill px-2 py-1">“<?= Url::e($filters['q']) ?>”</span>
+                        <?php endif; ?>
+                        <?php if ($filters['pais_id'] > 0 && isset($paisNameById[$filters['pais_id']])): ?>
+                            <span class="badge badge-cs-gold rounded-pill px-2 py-1"><?= Url::e($paisNameById[$filters['pais_id']]) ?></span>
+                        <?php endif; ?>
+                        <?php if ($filters['album_id'] > 0 && isset($albumNameById[$filters['album_id']])): ?>
+                            <span class="badge badge-cs-gold rounded-pill px-2 py-1"><?= Url::e($albumNameById[$filters['album_id']]) ?></span>
+                        <?php endif; ?>
+                        <?php if ($filters['anio'] !== ''): ?>
+                            <span class="badge badge-cs-navy rounded-pill px-2 py-1">Año <?= Url::e($filters['anio']) ?></span>
+                        <?php endif; ?>
+                        <?php if ($filters['solo_repetidas']): ?>
+                            <span class="badge rounded-pill badge-cs-gold px-2 py-1">Repetidas</span>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </form>
-
-        <!-- Chips de filtros activos -->
-        <?php if ($hasActiveFilters): ?>
-            <div class="d-flex flex-wrap align-items-center gap-2 mt-3 pt-3 border-top">
-                <span class="small text-muted fw-semibold"><i class="bi bi-sliders me-1"></i>Activos:</span>
-                <?php if ($filters['q'] !== ''): ?>
-                    <span class="badge badge-cs-navy rounded-pill px-3 py-1">Texto: “<?= Url::e($filters['q']) ?>”</span>
-                <?php endif; ?>
-                <?php if ($filters['pais_id'] > 0 && isset($paisNameById[$filters['pais_id']])): ?>
-                    <span class="badge badge-cs-gold rounded-pill px-3 py-1"><i class="bi bi-globe2 me-1"></i><?= Url::e($paisNameById[$filters['pais_id']]) ?></span>
-                <?php endif; ?>
-                <?php if ($filters['album_id'] > 0 && isset($albumNameById[$filters['album_id']])): ?>
-                    <span class="badge badge-cs-gold rounded-pill px-3 py-1"><i class="bi bi-journal-bookmark me-1"></i><?= Url::e($albumNameById[$filters['album_id']]) ?></span>
-                <?php endif; ?>
-                <?php if ($filters['anio'] !== ''): ?>
-                    <span class="badge badge-cs-navy rounded-pill px-3 py-1">Año: <?= Url::e($filters['anio']) ?></span>
-                <?php endif; ?>
-                <?php if ($filters['solo_repetidas']): ?>
-                    <span class="badge rounded-pill text-bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-1">Solo repetidas</span>
-                <?php endif; ?>
-            </div>
-        <?php endif; ?>
     </div>
 </div>
 
-<!-- Encabezado de conteo -->
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 px-1">
-    <span class="small text-muted">
-        Mostrando <strong class="text-navy"><?= count($monedas) ?></strong> de <strong class="text-navy"><?= number_format($totalRows, 0, ',', '.') ?></strong> registro(s)
-    </span>
-    <span class="small text-muted">Página <strong class="text-navy"><?= $page ?></strong> de <strong class="text-navy"><?= $totalPages ?></strong></span>
+<!-- Barra de resultados: conteo + Ordenar por + Mostrar 25/50/100 -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 px-1">
+    <div class="small text-muted">
+        <?php if ($totalRows > 0): ?>
+            Mostrando <strong class="text-navy cs-tabular"><?= number_format($rangeStart, 0, ',', '.') ?>&ndash;<?= number_format($rangeEnd, 0, ',', '.') ?></strong>
+            de <strong class="text-navy cs-tabular"><?= number_format($totalRows, 0, ',', '.') ?></strong> moneda<?= $totalRows === 1 ? '' : 's' ?>
+        <?php else: ?>
+            Mostrando <strong class="text-navy">0</strong> monedas
+        <?php endif; ?>
+    </div>
+
+    <form method="GET" action="<?= Url::e(Url::to('/monedas')) ?>" class="d-flex flex-wrap align-items-center gap-2" data-auto-submit-form>
+        <?php if (!Url::usePrettyUrls()): ?>
+            <input type="hidden" name="route" value="/monedas">
+        <?php endif; ?>
+        <?php foreach ($activeFilters as $k => $v): ?>
+            <input type="hidden" name="<?= Url::e($k) ?>" value="<?= Url::e($v) ?>">
+        <?php endforeach; ?>
+
+        <div class="d-inline-flex align-items-center gap-1">
+            <label for="selectOrden" class="small text-muted text-nowrap mb-0">Ordenar:</label>
+            <select id="selectOrden" name="orden" class="form-select form-select-sm" style="width: auto;" data-auto-submit>
+                <?php foreach ($orderOptions as $ordKey => $ordLabel): ?>
+                    <option value="<?= Url::e($ordKey) ?>" <?= $orden === $ordKey ? 'selected' : '' ?>><?= Url::e($ordLabel) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+
+        <div class="d-inline-flex align-items-center gap-1">
+            <label for="selectPerPage" class="small text-muted text-nowrap mb-0">Mostrar:</label>
+            <select id="selectPerPage" name="per_page" class="form-select form-select-sm cs-tabular" style="width: auto;" data-auto-submit>
+                <?php foreach ($allowedPerPage as $pp): ?>
+                    <option value="<?= $pp ?>" <?= $perPage === $pp ? 'selected' : '' ?>><?= $pp ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+    </form>
 </div>
 
 <?php if ($monedas === []): ?>
@@ -155,115 +209,20 @@ foreach ($albumes as $a) {
     </div>
 <?php else: ?>
 
-    <!-- VISTA GALERÍA -->
-    <div id="monedasGalleryView" class="row g-4">
-        <?php foreach ($monedas as $m): ?>
-            <?php
-            $thumbUrl = MonedaController::imageUrl($m['imagen_anverso']);
-            $mId      = (int) $m['id'];
-            $mTitle   = $m['pais_nombre'] . ' — ' . $m['denominacion'] . ($m['anio'] !== null ? ' (' . $m['anio'] . ')' : '');
-            ?>
-            <div class="col-12 col-sm-6 col-xl-4 col-xxl-3">
-                <div class="cs-card cs-card-hover h-100 d-flex flex-column overflow-hidden">
-                    <div class="coin-gallery-media d-flex align-items-center justify-content-center p-3">
-                        <?php if ($thumbUrl !== null): ?>
-                            <img
-                                src="<?= Url::e($thumbUrl) ?>"
-                                alt="<?= Url::e($m['denominacion']) ?>"
-                                class="coin-thumb-clickable"
-                                data-lightbox-src="<?= Url::e($thumbUrl) ?>"
-                                data-lightbox-title="<?= Url::e($mTitle) ?>"
-                            >
-                        <?php else: ?>
-                            <a href="<?= Url::e(Url::to('/monedas/ver/' . $mId)) ?>" class="text-decoration-none text-center text-muted">
-                                <i class="bi bi-coin display-4 text-gold opacity-50 d-block"></i>
-                                <span class="small">Sin foto</span>
-                            </a>
-                        <?php endif; ?>
-
-                        <span class="badge badge-cs-gold position-absolute top-0 start-0 m-2 px-2 py-1 shadow-sm">
-                            <?= Url::e($m['denominacion']) ?>
-                        </span>
-
-                        <?php if ($m['anio'] !== null): ?>
-                            <span class="badge badge-cs-navy position-absolute top-0 end-0 m-2 px-2 py-1">
-                                <?= (int) $m['anio'] ?>
-                            </span>
-                        <?php endif; ?>
-                    </div>
-
-                    <div class="card-body p-3 d-flex flex-column">
-                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                            <a href="<?= Url::e(Url::to('/monedas/ver/' . $mId)) ?>" class="fw-bold text-navy text-decoration-none">
-                                <?= Url::e($m['pais_nombre']) ?>
-                            </a>
-                            <?php if (!empty($m['pais_iso'])): ?>
-                                <span class="text-muted font-monospace small"><?= Url::e($m['pais_iso']) ?></span>
-                            <?php endif; ?>
-                        </div>
-
-                        <div class="mb-2">
-                            <?php if (!empty($m['album_nombre'])): ?>
-                                <a href="<?= Url::e(Url::to('/albumes/ver/' . (int) $m['album_id'])) ?>" class="badge bg-light text-navy border text-decoration-none fw-normal">
-                                    <i class="bi bi-journal-bookmark text-gold me-1"></i><?= Url::e($m['album_nombre']) ?>
-                                </a>
-                            <?php else: ?>
-                                <span class="badge bg-light text-muted border fw-normal">Sin álbum</span>
-                            <?php endif; ?>
-                        </div>
-
-                        <p class="small text-muted mb-3 flex-grow-1" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                            <?= !empty($m['descripcion']) ? Url::e($m['descripcion']) : '<span class="fst-italic opacity-75">Sin descripción registrada.</span>' ?>
-                        </p>
-
-                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
-                            <div class="small">
-                                <span class="fw-bold text-navy"><?= number_format((int) $m['cantidad'], 0, ',', '.') ?></span>
-                                <span class="text-muted">pza(s)</span>
-                                <?php if ((int) $m['repetidas'] > 0): ?>
-                                    <span class="badge rounded-pill text-bg-success bg-opacity-10 text-success border border-success border-opacity-25 ms-1">
-                                        <?= number_format((int) $m['repetidas'], 0, ',', '.') ?> rep.
-                                    </span>
-                                <?php endif; ?>
-                            </div>
-                            <div class="btn-group btn-group-sm" role="group">
-                                <a href="<?= Url::e(Url::to('/monedas/ver/' . $mId)) ?>" class="btn btn-cs-outline-navy" title="Ver ficha"><i class="bi bi-eye"></i></a>
-                                <?php if (Auth::can('monedas.editar')): ?>
-                                <a href="<?= Url::e(Url::to('/monedas/editar/' . $mId)) ?>" class="btn btn-cs-outline-navy" title="Editar"><i class="bi bi-pencil-square"></i></a>
-                                <?php endif; ?>
-                                <?php if (Auth::can('monedas.eliminar')): ?>
-                                <button
-                                    type="button"
-                                    class="btn btn-outline-danger"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#deleteMonedaModal"
-                                    data-action-url="<?= Url::e(Url::to('/monedas/eliminar/' . $mId)) ?>"
-                                    data-titulo="<?= Url::e($mTitle) ?>"
-                                    title="Eliminar"
-                                ><i class="bi bi-trash"></i></button>
-                                <?php endif; ?>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        <?php endforeach; ?>
-    </div>
-
-    <!-- VISTA TABLA -->
-    <div id="monedasTableView" class="cs-card d-none">
+    <!-- VISTA TABLA COMPACTA (Predeterminada) -->
+    <div id="monedasTableView" class="cs-card overflow-hidden">
         <div class="table-responsive">
-            <table class="table cs-table align-middle mb-0">
+            <table class="table cs-table cs-table-compact align-middle mb-0">
                 <thead>
                     <tr>
-                        <th class="ps-4" style="width: 70px;">Foto</th>
+                        <th class="ps-3" style="width: 58px;">Foto</th>
+                        <th style="width: 120px;">Denominación</th>
                         <th>País</th>
-                        <th>Denominación</th>
-                        <th class="text-center" style="width: 85px;">Año</th>
+                        <th class="text-center" style="width: 78px;">Año</th>
                         <th>Álbum</th>
-                        <th class="text-center" style="width: 115px;">Cant. / Rep.</th>
+                        <th class="text-center" style="width: 112px;">Cant. / Rep.</th>
                         <th>Descripción</th>
-                        <th class="text-end pe-4" style="width: 140px;">Acciones</th>
+                        <th class="text-end pe-3" style="width: 118px;">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -272,69 +231,71 @@ foreach ($albumes as $a) {
                         $thumbUrl = MonedaController::imageUrl($m['imagen_anverso']);
                         $mId      = (int) $m['id'];
                         $mTitle   = $m['pais_nombre'] . ' — ' . $m['denominacion'] . ($m['anio'] !== null ? ' (' . $m['anio'] . ')' : '');
+                        $repCount = (int) $m['repetidas'];
                         ?>
                         <tr>
-                            <td class="ps-4">
+                            <td class="ps-3">
                                 <?php if ($thumbUrl !== null): ?>
                                     <img
                                         src="<?= Url::e($thumbUrl) ?>"
                                         alt="<?= Url::e($m['denominacion']) ?>"
-                                        class="coin-thumb coin-thumb-clickable"
+                                        loading="lazy"
+                                        class="coin-thumb-sm coin-thumb-clickable"
                                         data-lightbox-src="<?= Url::e($thumbUrl) ?>"
                                         data-lightbox-title="<?= Url::e($mTitle) ?>"
                                     >
                                 <?php else: ?>
-                                    <a href="<?= Url::e(Url::to('/monedas/ver/' . $mId)) ?>" class="coin-thumb-placeholder d-inline-flex align-items-center justify-content-center text-decoration-none">
-                                        <i class="bi bi-coin text-gold fs-5"></i>
+                                    <a href="<?= Url::e(Url::to('/monedas/ver/' . $mId)) ?>" class="coin-thumb-sm coin-thumb-placeholder d-inline-flex align-items-center justify-content-center text-decoration-none" title="Sin foto">
+                                        <i class="bi bi-coin text-gold"></i>
                                     </a>
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <div class="fw-semibold text-navy small"><?= Url::e($m['pais_nombre']) ?></div>
-                                <?php if (!empty($m['pais_iso'])): ?>
-                                    <span class="text-muted font-monospace" style="font-size: 0.72rem;"><?= Url::e($m['pais_iso']) ?></span>
-                                <?php endif; ?>
-                            </td>
-                            <td>
-                                <a href="<?= Url::e(Url::to('/monedas/ver/' . $mId)) ?>" class="badge badge-cs-gold text-decoration-none px-2 py-1">
+                                <a href="<?= Url::e(Url::to('/monedas/ver/' . $mId)) ?>" class="badge badge-cs-gold text-decoration-none px-2 py-1 cs-tabular">
                                     <?= Url::e($m['denominacion']) ?>
                                 </a>
                             </td>
-                            <td class="text-center small fw-semibold text-navy"><?= $m['anio'] !== null ? (int) $m['anio'] : '<span class="text-muted fw-normal">&mdash;</span>' ?></td>
-                            <td class="small">
-                                <?php if (!empty($m['album_nombre'])): ?>
-                                    <a href="<?= Url::e(Url::to('/albumes/ver/' . (int) $m['album_id'])) ?>" class="badge bg-light border text-navy text-decoration-none">
-                                        <i class="bi bi-journal-bookmark me-1 text-gold"></i><?= Url::e($m['album_nombre']) ?>
-                                    </a>
-                                <?php else: ?>
-                                    <span class="text-muted">Sin álbum</span>
+                            <td>
+                                <span class="fw-semibold text-navy small"><?= Url::e($m['pais_nombre']) ?></span>
+                                <?php if (!empty($m['pais_iso'])): ?>
+                                    <span class="badge bg-light text-muted border font-monospace ms-1" style="font-size: 0.68rem;"><?= Url::e($m['pais_iso']) ?></span>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-center">
-                                <div class="fw-bold text-navy"><?= number_format((int) $m['cantidad'], 0, ',', '.') ?></div>
-                                <?php if ((int) $m['repetidas'] > 0): ?>
-                                    <span class="badge rounded-pill text-bg-success bg-opacity-10 text-success border border-success border-opacity-25" style="font-size: 0.7rem;">
-                                        <?= number_format((int) $m['repetidas'], 0, ',', '.') ?> rep.
-                                    </span>
+                            <td class="text-center small fw-semibold text-navy cs-tabular">
+                                <?= $m['anio'] !== null ? (int) $m['anio'] : '<span class="text-muted fw-normal">&mdash;</span>' ?>
+                            </td>
+                            <td class="small">
+                                <?php if (!empty($m['album_nombre'])): ?>
+                                    <a href="<?= Url::e(Url::to('/albumes/ver/' . (int) $m['album_id'])) ?>" class="badge rounded-pill bg-light border text-navy text-decoration-none fw-normal px-2 py-1">
+                                        <i class="bi bi-journal-bookmark text-gold me-1"></i><?= Url::e($m['album_nombre']) ?>
+                                    </a>
                                 <?php else: ?>
-                                    <span class="text-muted" style="font-size: 0.72rem;">0 rep.</span>
+                                    <span class="text-muted" style="font-size: 0.78rem;">Sin álbum</span>
+                                <?php endif; ?>
+                            </td>
+                            <td class="text-center cs-tabular">
+                                <span class="fw-bold text-navy small"><?= number_format((int) $m['cantidad'], 0, ',', '.') ?></span>
+                                <?php if ($repCount > 0): ?>
+                                    <span class="badge rounded-pill badge-cs-gold ms-1" style="font-size: 0.68rem;" title="Repetidas disponibles">
+                                        <?= number_format($repCount, 0, ',', '.') ?> rep.
+                                    </span>
                                 <?php endif; ?>
                             </td>
                             <td class="small text-muted">
                                 <div class="text-truncate" style="max-width: 240px;" title="<?= Url::e($m['descripcion'] ?? '') ?>">
-                                    <?= !empty($m['descripcion']) ? Url::e($m['descripcion']) : '&mdash;' ?>
+                                    <?= !empty($m['descripcion']) ? Url::e($m['descripcion']) : '<span class="opacity-50">&mdash;</span>' ?>
                                 </div>
                             </td>
-                            <td class="text-end pe-4">
+                            <td class="text-end pe-3">
                                 <div class="btn-group btn-group-sm" role="group">
-                                    <a href="<?= Url::e(Url::to('/monedas/ver/' . $mId)) ?>" class="btn btn-cs-outline-navy" title="Ver ficha"><i class="bi bi-eye"></i></a>
+                                    <a href="<?= Url::e(Url::to('/monedas/ver/' . $mId)) ?>" class="btn btn-cs-outline-navy py-1 px-2" title="Ver ficha"><i class="bi bi-eye"></i></a>
                                     <?php if (Auth::can('monedas.editar')): ?>
-                                    <a href="<?= Url::e(Url::to('/monedas/editar/' . $mId)) ?>" class="btn btn-cs-outline-navy" title="Editar"><i class="bi bi-pencil-square"></i></a>
+                                    <a href="<?= Url::e(Url::to('/monedas/editar/' . $mId)) ?>" class="btn btn-cs-outline-navy py-1 px-2" title="Editar"><i class="bi bi-pencil-square"></i></a>
                                     <?php endif; ?>
                                     <?php if (Auth::can('monedas.eliminar')): ?>
                                     <button
                                         type="button"
-                                        class="btn btn-outline-danger"
+                                        class="btn btn-outline-danger py-1 px-2"
                                         data-bs-toggle="modal"
                                         data-bs-target="#deleteMonedaModal"
                                         data-action-url="<?= Url::e(Url::to('/monedas/eliminar/' . $mId)) ?>"
@@ -351,22 +312,146 @@ foreach ($albumes as $a) {
         </div>
     </div>
 
+    <!-- VISTA GALERÍA COMPACTA (Secundaria) -->
+    <div id="monedasGalleryView" class="row row-cols-2 row-cols-sm-3 row-cols-lg-4 row-cols-xl-5 g-3 d-none">
+        <?php foreach ($monedas as $m): ?>
+            <?php
+            $thumbUrl = MonedaController::imageUrl($m['imagen_anverso']);
+            $mId      = (int) $m['id'];
+            $mTitle   = $m['pais_nombre'] . ' — ' . $m['denominacion'] . ($m['anio'] !== null ? ' (' . $m['anio'] . ')' : '');
+            $repCount = (int) $m['repetidas'];
+            ?>
+            <div class="col">
+                <div class="cs-card cs-card-hover h-100 d-flex flex-column overflow-hidden">
+                    <div class="coin-gallery-media coin-gallery-media-compact d-flex align-items-center justify-content-center p-2">
+                        <?php if ($thumbUrl !== null): ?>
+                            <img
+                                src="<?= Url::e($thumbUrl) ?>"
+                                alt="<?= Url::e($m['denominacion']) ?>"
+                                loading="lazy"
+                                class="coin-thumb-clickable"
+                                data-lightbox-src="<?= Url::e($thumbUrl) ?>"
+                                data-lightbox-title="<?= Url::e($mTitle) ?>"
+                            >
+                        <?php else: ?>
+                            <a href="<?= Url::e(Url::to('/monedas/ver/' . $mId)) ?>" class="text-decoration-none text-center text-muted">
+                                <i class="bi bi-coin fs-1 text-gold opacity-50 d-block"></i>
+                            </a>
+                        <?php endif; ?>
+
+                        <span class="badge badge-cs-gold position-absolute top-0 start-0 m-2 px-2 py-1 cs-tabular" style="font-size: 0.72rem;">
+                            <?= Url::e($m['denominacion']) ?>
+                        </span>
+
+                        <?php if ($m['anio'] !== null): ?>
+                            <span class="badge badge-cs-navy position-absolute top-0 end-0 m-2 px-2 py-1 cs-tabular" style="font-size: 0.7rem;">
+                                <?= (int) $m['anio'] ?>
+                            </span>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="card-body p-2 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+                            <a href="<?= Url::e(Url::to('/monedas/ver/' . $mId)) ?>" class="fw-bold text-navy text-decoration-none small text-truncate" title="<?= Url::e($m['pais_nombre']) ?>">
+                                <?= Url::e($m['pais_nombre']) ?>
+                            </a>
+                            <?php if (!empty($m['pais_iso'])): ?>
+                                <span class="text-muted font-monospace" style="font-size: 0.68rem;"><?= Url::e($m['pais_iso']) ?></span>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="mb-2 text-truncate">
+                            <?php if (!empty($m['album_nombre'])): ?>
+                                <a href="<?= Url::e(Url::to('/albumes/ver/' . (int) $m['album_id'])) ?>" class="text-decoration-none text-muted" style="font-size: 0.72rem;">
+                                    <i class="bi bi-journal-bookmark text-gold me-1"></i><?= Url::e($m['album_nombre']) ?>
+                                </a>
+                            <?php else: ?>
+                                <span class="text-muted" style="font-size: 0.72rem;">Sin álbum</span>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2 mt-auto border-top">
+                            <div class="cs-tabular" style="font-size: 0.75rem;">
+                                <strong class="text-navy"><?= number_format((int) $m['cantidad'], 0, ',', '.') ?></strong>
+                                <?php if ($repCount > 0): ?>
+                                    <span class="badge rounded-pill badge-cs-gold ms-1" style="font-size: 0.65rem;"><?= $repCount ?> rep.</span>
+                                <?php endif; ?>
+                            </div>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="<?= Url::e(Url::to('/monedas/ver/' . $mId)) ?>" class="btn btn-cs-outline-navy py-0 px-1" title="Ver ficha"><i class="bi bi-eye"></i></a>
+                                <?php if (Auth::can('monedas.editar')): ?>
+                                <a href="<?= Url::e(Url::to('/monedas/editar/' . $mId)) ?>" class="btn btn-cs-outline-navy py-0 px-1" title="Editar"><i class="bi bi-pencil-square"></i></a>
+                                <?php endif; ?>
+                                <?php if (Auth::can('monedas.eliminar')): ?>
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-danger py-0 px-1"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#deleteMonedaModal"
+                                    data-action-url="<?= Url::e(Url::to('/monedas/eliminar/' . $mId)) ?>"
+                                    data-titulo="<?= Url::e($mTitle) ?>"
+                                    title="Eliminar"
+                                ><i class="bi bi-trash"></i></button>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+
+    <!-- Paginación inteligente con ventana deslizante + "Ir a pág." -->
     <?php if ($totalPages > 1): ?>
-        <nav aria-label="Paginación de inventario" class="mt-4">
-            <ul class="pagination pagination-sm justify-content-center mb-0">
-                <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
-                    <a class="page-link" href="<?= Url::e($buildPageUrl(max(1, $page - 1))) ?>"><i class="bi bi-chevron-left"></i></a>
-                </li>
-                <?php for ($p = max(1, $page - 2); $p <= min($totalPages, $page + 2); $p++): ?>
-                    <li class="page-item <?= $p === $page ? 'active' : '' ?>">
-                        <a class="page-link" href="<?= Url::e($buildPageUrl($p)) ?>"><?= $p ?></a>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-3 px-1">
+            <div class="small text-muted cs-tabular">
+                Página <strong class="text-navy"><?= number_format($page, 0, ',', '.') ?></strong> de <strong class="text-navy"><?= number_format($totalPages, 0, ',', '.') ?></strong>
+            </div>
+
+            <nav aria-label="Paginación de inventario">
+                <ul class="pagination pagination-sm mb-0 cs-tabular">
+                    <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
+                        <a class="page-link" href="<?= Url::e($buildPageUrl(max(1, $page - 1))) ?>">&laquo; Anterior</a>
                     </li>
-                <?php endfor; ?>
-                <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
-                    <a class="page-link" href="<?= Url::e($buildPageUrl(min($totalPages, $page + 1))) ?>"><i class="bi bi-chevron-right"></i></a>
-                </li>
-            </ul>
-        </nav>
+                    <?php foreach ($pageItems as $item): ?>
+                        <?php if ($item === '...'): ?>
+                            <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+                        <?php else: ?>
+                            <li class="page-item <?= $item === $page ? 'active' : '' ?>">
+                                <a class="page-link" href="<?= Url::e($buildPageUrl((int) $item)) ?>"><?= number_format((int) $item, 0, ',', '.') ?></a>
+                            </li>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                    <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
+                        <a class="page-link" href="<?= Url::e($buildPageUrl(min($totalPages, $page + 1))) ?>">Siguiente &raquo;</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <?php if ($totalPages > 5): ?>
+                <form method="GET" action="<?= Url::e(Url::to('/monedas')) ?>" class="d-inline-flex align-items-center gap-1">
+                    <?php if (!Url::usePrettyUrls()): ?>
+                        <input type="hidden" name="route" value="/monedas">
+                    <?php endif; ?>
+                    <?php foreach ($queryParams as $k => $v): ?>
+                        <input type="hidden" name="<?= Url::e($k) ?>" value="<?= Url::e($v) ?>">
+                    <?php endforeach; ?>
+                    <label for="jumpPageInput" class="small text-muted text-nowrap mb-0">Ir a pág.</label>
+                    <input
+                        type="number"
+                        id="jumpPageInput"
+                        name="page"
+                        class="form-control form-control-sm cs-tabular text-center"
+                        style="width: 72px;"
+                        min="1"
+                        max="<?= $totalPages ?>"
+                        value="<?= $page ?>"
+                        aria-label="Ir a página"
+                    >
+                    <button type="submit" class="btn btn-sm btn-cs-outline-navy px-2">Ir</button>
+                </form>
+            <?php endif; ?>
+        </div>
     <?php endif; ?>
 
 <?php endif; ?>

@@ -51,6 +51,12 @@ final class MonedaController extends Controller
         $soloRepetidas = isset($_GET['solo_repetidas']) && (string) $_GET['solo_repetidas'] === '1';
         $page          = isset($_GET['page']) && ctype_digit((string) $_GET['page']) ? max(1, (int) $_GET['page']) : 1;
 
+        $perPageRaw = isset($_GET['per_page']) && ctype_digit((string) $_GET['per_page']) ? (int) $_GET['per_page'] : 25;
+        $perPage    = in_array($perPageRaw, Moneda::ALLOWED_PER_PAGE, true) ? $perPageRaw : 25;
+
+        $ordenRaw = trim((string) ($_GET['orden'] ?? 'recientes'));
+        $orden    = array_key_exists($ordenRaw, Moneda::ORDER_OPTIONS) ? $ordenRaw : 'recientes';
+
         if ($anio !== '' && !preg_match('/^-?\d{1,4}$/', $anio)) {
             $anio = '';
         }
@@ -63,7 +69,7 @@ final class MonedaController extends Controller
             'solo_repetidas' => $soloRepetidas,
         ];
 
-        $result = $monedaModel->paginate($filters, $page, 20);
+        $result = $monedaModel->paginate($filters, $page, $perPage, $orden);
 
         $activeFilters = [];
         if ($q !== '') {
@@ -82,17 +88,31 @@ final class MonedaController extends Controller
             $activeFilters['solo_repetidas'] = '1';
         }
 
+        $queryParams = $activeFilters;
+        if ($orden !== 'recientes') {
+            $queryParams['orden'] = $orden;
+        }
+        if ($perPage !== 25) {
+            $queryParams['per_page'] = (string) $perPage;
+        }
+
         $this->view('monedas/index', [
-            'pageTitle'     => 'Inventario de Monedas',
-            'activePage'    => 'monedas',
-            'monedas'       => $result['items'],
-            'totalRows'     => $result['total'],
-            'page'          => $result['page'],
-            'totalPages'    => $result['totalPages'],
-            'paises'        => $paisModel->all(),
-            'albumes'       => $albumModel->all(),
-            'filters'       => $filters,
-            'activeFilters' => $activeFilters,
+            'pageTitle'      => 'Inventario de Monedas',
+            'activePage'     => 'monedas',
+            'monedas'        => $result['items'],
+            'totalRows'      => $result['total'],
+            'page'           => $result['page'],
+            'perPage'        => $result['perPage'],
+            'totalPages'     => $result['totalPages'],
+            'offset'         => $result['offset'],
+            'orden'          => $orden,
+            'orderOptions'   => Moneda::ORDER_OPTIONS,
+            'allowedPerPage' => Moneda::ALLOWED_PER_PAGE,
+            'paises'         => $paisModel->all(),
+            'albumes'        => $albumModel->all(),
+            'filters'        => $filters,
+            'activeFilters'  => $activeFilters,
+            'queryParams'    => $queryParams,
         ], 'main');
     }
 

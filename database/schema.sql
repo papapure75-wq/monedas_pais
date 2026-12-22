@@ -291,6 +291,10 @@ CREATE TABLE IF NOT EXISTS `monedas` (
     KEY `idx_monedas_album_id` (`album_id`),
     KEY `idx_monedas_usuario_id` (`usuario_id`),
     KEY `idx_monedas_anio` (`anio`),
+    KEY `idx_monedas_repetidas` (`repetidas`),
+    KEY `idx_monedas_creado_en` (`creado_en`),
+    KEY `idx_monedas_pais_anio` (`pais_id`, `anio`),
+    KEY `idx_monedas_album_anio` (`album_id`, `anio`),
     CONSTRAINT `fk_monedas_pais`
         FOREIGN KEY (`pais_id`) REFERENCES `paises` (`id`)
         ON UPDATE CASCADE
