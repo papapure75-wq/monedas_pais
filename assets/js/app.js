@@ -1090,7 +1090,8 @@ function initConfirmModal() {
 
 /**
  * Selector unificado con búsqueda integrada (Tom Select) para País y Álbum.
- * Conserva data-simbolo / data-moneda / data-codigo-moneda y dispara 'change' para autorrelleno.
+ * Convierte la opción vacía en placeholder real, limpia el campo al teclear
+ * y dispara 'change' para mantener intacto el autorrelleno del símbolo de moneda.
  */
 function initTomSelects() {
     if (typeof TomSelect === 'undefined') return;
@@ -1099,8 +1100,15 @@ function initTomSelects() {
         if (selectEl.tomselect) return;
 
         const isPais = selectEl.classList.contains('js-select-pais');
-        const allowClear = selectEl.getAttribute('data-allow-clear') === 'true';
-        const placeholder = selectEl.getAttribute('data-placeholder') || 'Seleccionar...';
+        const allowClear = selectEl.getAttribute('data-allow-clear') === 'true' || !selectEl.required;
+
+        // Extraer placeholder de data-placeholder o del <option value=""> y vaciar su texto
+        const emptyOpt = selectEl.querySelector('option[value=""]');
+        const emptyText = emptyOpt ? emptyOpt.textContent.trim() : '';
+        const placeholder = (selectEl.getAttribute('data-placeholder') || emptyText || 'Seleccionar...').trim();
+        if (emptyOpt) {
+            emptyOpt.textContent = '';
+        }
 
         // Capturar metadatos ISO de los <option> originales antes de inicializar Tom Select
         const isoMap = {};
@@ -1116,13 +1124,15 @@ function initTomSelects() {
         }
 
         const ts = new TomSelect(selectEl, {
-            allowEmptyOption: true,
+            allowEmptyOption: false,
             create: false,
+            selectOnTab: true,
+            openOnFocus: true,
             maxOptions: 250,
             placeholder,
             plugins,
             searchField: isPais ? ['text', 'iso'] : ['text'],
-            sortField: isPais ? [{ field: '$order' }] : [{ field: '$order' }],
+            sortField: [{ field: '$order' }],
             onInitialize() {
                 if (isPais) {
                     Object.keys(this.options).forEach((val) => {
@@ -1131,6 +1141,18 @@ function initTomSelects() {
                         }
                     });
                 }
+            },
+            onType(str) {
+                this.wrapper.classList.toggle('cs-ts-typing', Boolean(str && str.length > 0));
+            },
+            onItemAdd() {
+                this.wrapper.classList.remove('cs-ts-typing');
+            },
+            onClear() {
+                this.wrapper.classList.remove('cs-ts-typing');
+            },
+            onDropdownClose() {
+                this.wrapper.classList.remove('cs-ts-typing');
             },
             onChange() {
                 selectEl.dispatchEvent(new Event('change', { bubbles: true }));

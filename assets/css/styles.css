@@ -582,23 +582,43 @@ h1, .h1, .cs-serif {
     box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.16), 0 0 0 1px rgba(15, 34, 56, 0.08) !important;
 }
 
+.ts-wrapper.single.plugin-clear_button .ts-control {
+    padding-right: 3.1rem !important;
+}
+
 .ts-wrapper.single .ts-control input {
     font-size: 0.875rem;
-    color: var(--cs-text);
+    color: #0F2238;
+}
+
+.ts-wrapper.single .ts-control input::placeholder {
+    color: #8C99AB;
+    opacity: 1;
 }
 
 .ts-wrapper .ts-control > .item {
+    color: #0F2238;
+    font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 100%;
 }
 
+.ts-wrapper.cs-ts-typing .ts-control > .item {
+    display: none !important;
+}
+
 .ts-wrapper .clear-button {
-    right: 26px !important;
+    position: absolute;
+    top: 50% !important;
+    right: 28px !important;
+    transform: translateY(-50%) !important;
     font-size: 1rem;
+    line-height: 1;
     color: #94A3B8;
     opacity: 0.85;
+    padding: 0 4px;
     transition: color 0.15s ease;
 }
 
