@@ -22,7 +22,7 @@ $coinImageUrl = static function (?string $filename): ?string {
     </div>
     <div class="d-flex align-items-center gap-2">
         <?php if (Auth::can('monedas.crear')): ?>
-        <a href="<?= Url::e(Url::to('modules/monedas/crear.php')) ?>" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1 px-3 py-2">
+        <a href="<?= Url::e(Url::to('/monedas/crear')) ?>" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1 px-3 py-2">
             <i class="bi bi-plus-lg"></i><span>Nueva Moneda</span>
         </a>
         <?php endif; ?>
@@ -92,9 +92,9 @@ $coinImageUrl = static function (?string $filename): ?string {
     <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <h2 class="h6 fw-bold mb-0"><i class="bi bi-clock-history me-2 text-warning"></i>Últimas 5 monedas registradas</h2>
         <div class="d-flex gap-2">
-            <a href="<?= Url::e(Url::to('modules/monedas/index.php')) ?>" class="btn btn-sm btn-outline-secondary">Ver inventario completo</a>
+            <a href="<?= Url::e(Url::to('/monedas')) ?>" class="btn btn-sm btn-outline-secondary">Ver inventario completo</a>
             <?php if (Auth::can('monedas.crear')): ?>
-            <a href="<?= Url::e(Url::to('modules/monedas/crear.php')) ?>" class="btn btn-sm btn-dark">
+            <a href="<?= Url::e(Url::to('/monedas/crear')) ?>" class="btn btn-sm btn-dark">
                 <i class="bi bi-plus-lg me-1"></i>Nueva Moneda
             </a>
             <?php endif; ?>
@@ -123,7 +123,7 @@ $coinImageUrl = static function (?string $filename): ?string {
                             Aún no has registrado monedas en el inventario.
                             <?php if (Auth::can('monedas.crear')): ?>
                             <div class="mt-2">
-                                <a href="<?= Url::e(Url::to('modules/monedas/crear.php')) ?>" class="btn btn-sm btn-dark">
+                                <a href="<?= Url::e(Url::to('/monedas/crear')) ?>" class="btn btn-sm btn-dark">
                                     <i class="bi bi-plus-lg me-1"></i>Registrar primera moneda
                                 </a>
                             </div>
@@ -147,7 +147,7 @@ $coinImageUrl = static function (?string $filename): ?string {
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <a href="<?= Url::e(Url::to('modules/monedas/ver.php?id=' . (int) $m['id'])) ?>" class="badge text-bg-dark font-monospace text-decoration-none">
+                                <a href="<?= Url::e(Url::to('/monedas/ver/' . (int) $m['id'])) ?>" class="badge text-bg-dark font-monospace text-decoration-none">
                                     <?= Url::e($m['codigo_unico']) ?>
                                 </a>
                             </td>
@@ -171,7 +171,7 @@ $coinImageUrl = static function (?string $filename): ?string {
                                 <?php endif; ?>
                             </td>
                             <td class="text-end pe-4">
-                                <a href="<?= Url::e(Url::to('modules/monedas/ver.php?id=' . (int) $m['id'])) ?>" class="btn btn-sm btn-outline-primary">
+                                <a href="<?= Url::e(Url::to('/monedas/ver/' . (int) $m['id'])) ?>" class="btn btn-sm btn-outline-primary">
                                     <i class="bi bi-eye me-1"></i>Ver
                                 </a>
                             </td>
@@ -190,7 +190,7 @@ $coinImageUrl = static function (?string $filename): ?string {
             <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
                 <h2 class="h6 fw-bold mb-0"><i class="bi bi-globe-americas me-2 text-primary"></i>Resumen por País</h2>
                 <?php if (Auth::can('planillas.ver')): ?>
-                <a href="<?= Url::e(Url::to('modules/planillas/index.php')) ?>" class="btn btn-sm btn-outline-primary">
+                <a href="<?= Url::e(Url::to('/planillas')) ?>" class="btn btn-sm btn-outline-primary">
                     <i class="bi bi-file-earmark-spreadsheet me-1"></i>Ver Planilla Completa
                 </a>
                 <?php endif; ?>
@@ -212,7 +212,7 @@ $coinImageUrl = static function (?string $filename): ?string {
                             <?php foreach ($resumenPaises as $rp): ?>
                                 <tr>
                                     <td class="ps-4 small fw-semibold">
-                                        <a href="<?= Url::e(Url::to('modules/planillas/index.php?pais_id=' . (int) $rp['id'])) ?>" class="text-decoration-none text-dark">
+                                        <a href="<?= Url::e(Url::to('/planillas?pais_id=' . (int) $rp['id'])) ?>" class="text-decoration-none text-dark">
                                             <?= Url::e($rp['nombre']) ?>
                                         </a>
                                     </td>
@@ -233,7 +233,7 @@ $coinImageUrl = static function (?string $filename): ?string {
             <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center">
                 <h2 class="h6 fw-bold mb-0"><i class="bi bi-box-seam me-2 text-success"></i>Resumen por Ubicación</h2>
                 <?php if (Auth::can('planillas.ver')): ?>
-                <a href="<?= Url::e(Url::to('modules/planillas/index.php')) ?>" class="btn btn-sm btn-outline-primary">
+                <a href="<?= Url::e(Url::to('/planillas')) ?>" class="btn btn-sm btn-outline-primary">
                     <i class="bi bi-file-earmark-spreadsheet me-1"></i>Ver Planilla Completa
                 </a>
                 <?php endif; ?>
@@ -255,7 +255,7 @@ $coinImageUrl = static function (?string $filename): ?string {
                             <?php foreach ($resumenUbicaciones as $ru): ?>
                                 <tr>
                                     <td class="ps-4 small">
-                                        <a href="<?= Url::e(Url::to('modules/planillas/index.php?ubicacion_id=' . (int) $ru['id'])) ?>" class="text-decoration-none text-dark">
+                                        <a href="<?= Url::e(Url::to('/planillas?ubicacion_id=' . (int) $ru['id'])) ?>" class="text-decoration-none text-dark">
                                             <span class="badge text-bg-light border text-dark font-monospace me-1"><?= Url::e($ru['codigo']) ?></span>
                                             <span class="fw-semibold"><?= Url::e($ru['nombre']) ?></span>
                                         </a>

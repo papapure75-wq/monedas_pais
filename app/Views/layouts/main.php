@@ -29,7 +29,7 @@ $renderSidebarNav = static function (string $activePage): void {
                 </a>
             </li>
             <li class="nav-item">
-                <a href="<?= Url::e(Url::to('modules/usuarios/perfil.php')) ?>" class="nav-link sidebar-link d-flex align-items-center gap-2 <?= $activePage === 'perfil' ? 'active' : '' ?>">
+                <a href="<?= Url::e(Url::to('/perfil')) ?>" class="nav-link sidebar-link d-flex align-items-center gap-2 <?= $activePage === 'perfil' ? 'active' : '' ?>">
                     <i class="bi bi-person-circle"></i><span>Mi Perfil</span>
                 </a>
             </li>
@@ -39,7 +39,7 @@ $renderSidebarNav = static function (string $activePage): void {
         <ul class="nav flex-column gap-1 mb-4">
             <?php if (Auth::can('monedas.ver')): ?>
             <li class="nav-item">
-                <a href="<?= Url::e(Url::to('modules/monedas/index.php')) ?>" class="nav-link sidebar-link d-flex align-items-center gap-2 <?= $activePage === 'monedas' ? 'active' : '' ?>">
+                <a href="<?= Url::e(Url::to('/monedas')) ?>" class="nav-link sidebar-link d-flex align-items-center gap-2 <?= $activePage === 'monedas' ? 'active' : '' ?>">
                     <i class="bi bi-collection"></i><span>Inventario de Monedas</span>
                 </a>
             </li>
@@ -47,7 +47,7 @@ $renderSidebarNav = static function (string $activePage): void {
 
             <?php if (Auth::can('planillas.ver')): ?>
             <li class="nav-item">
-                <a href="<?= Url::e(Url::to('modules/planillas/index.php')) ?>" class="nav-link sidebar-link d-flex align-items-center gap-2 <?= $activePage === 'planillas' ? 'active' : '' ?>">
+                <a href="<?= Url::e(Url::to('/planillas')) ?>" class="nav-link sidebar-link d-flex align-items-center gap-2 <?= $activePage === 'planillas' ? 'active' : '' ?>">
                     <i class="bi bi-file-earmark-spreadsheet"></i><span>Planillas y Reportes</span>
                 </a>
             </li>
@@ -55,12 +55,12 @@ $renderSidebarNav = static function (string $activePage): void {
 
             <?php if (Auth::can('catalogos.gestionar')): ?>
             <li class="nav-item">
-                <a href="<?= Url::e(Url::to('modules/ubicaciones/index.php')) ?>" class="nav-link sidebar-link d-flex align-items-center gap-2 <?= $activePage === 'ubicaciones' ? 'active' : '' ?>">
+                <a href="<?= Url::e(Url::to('/ubicaciones')) ?>" class="nav-link sidebar-link d-flex align-items-center gap-2 <?= $activePage === 'ubicaciones' ? 'active' : '' ?>">
                     <i class="bi bi-box-seam"></i><span>Ubicaciones</span>
                 </a>
             </li>
             <li class="nav-item">
-                <a href="<?= Url::e(Url::to('modules/paises/index.php')) ?>" class="nav-link sidebar-link d-flex align-items-center gap-2 <?= $activePage === 'paises' ? 'active' : '' ?>">
+                <a href="<?= Url::e(Url::to('/paises')) ?>" class="nav-link sidebar-link d-flex align-items-center gap-2 <?= $activePage === 'paises' ? 'active' : '' ?>">
                     <i class="bi bi-globe-americas"></i><span>Países</span>
                 </a>
             </li>
@@ -71,7 +71,7 @@ $renderSidebarNav = static function (string $activePage): void {
         <div class="sidebar-section-label text-uppercase small mb-2 px-2">Administración</div>
         <ul class="nav flex-column gap-1 mb-4">
             <li class="nav-item">
-                <a href="<?= Url::e(Url::to('modules/usuarios/index.php')) ?>" class="nav-link sidebar-link d-flex align-items-center gap-2 <?= $activePage === 'usuarios' ? 'active' : '' ?>">
+                <a href="<?= Url::e(Url::to('/usuarios')) ?>" class="nav-link sidebar-link d-flex align-items-center gap-2 <?= $activePage === 'usuarios' ? 'active' : '' ?>">
                     <i class="bi bi-people"></i><span>Usuarios</span>
                 </a>
             </li>
@@ -137,7 +137,7 @@ $renderSidebarNav = static function (string $activePage): void {
                         <i class="bi bi-person-plus"></i><span>Nuevo Admin</span>
                     </a>
                 <?php endif; ?>
-                <a href="<?= Url::e(Url::to('modules/usuarios/perfil.php')) ?>" class="d-flex align-items-center gap-2 text-decoration-none" title="Ir a Mi Perfil">
+                <a href="<?= Url::e(Url::to('/perfil')) ?>" class="d-flex align-items-center gap-2 text-decoration-none" title="Ir a Mi Perfil">
                     <div class="user-avatar"><?= Url::e(mb_strtoupper(mb_substr($currentUser['name'], 0, 1))) ?></div>
                     <div class="d-none d-md-block lh-sm">
                         <div class="fw-semibold small text-dark"><?= Url::e($currentUser['name']) ?></div>

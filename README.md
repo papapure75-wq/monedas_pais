@@ -12,9 +12,28 @@ Aplicación web modular para la catalogación, control de inventario, variedades
 
 ## Stack Tecnológico
 
-- **Backend:** PHP 8.0+ (PDO, sin dependencias externas pesadas)
+- **Backend:** PHP 8.0+ con arquitectura **MVC pura** (autoloader PSR-4 nativo, PDO, sin frameworks ni dependencias externas pesadas)
 - **Base de datos:** MariaDB / MySQL (`utf8mb4_unicode_ci`, `InnoDB`)
 - **Frontend:** Bootstrap 5.3, Bootstrap Icons y JavaScript moderno (ES6+)
+
+## Arquitectura MVC
+
+```text
+/
+├── index.php                  # Front Controller único
+├── .htaccess                  # Reescritura de URLs limpias (con fallback ?route=...)
+├── routes/web.php             # Declaración centralizada de rutas GET y POST
+├── app/
+│   ├── Core/                  # Autoloader, Database, Router, Controller, Auth, Url
+│   ├── Models/                # Usuario, Pais, Ubicacion, Moneda, Movimiento (100% PDO)
+│   ├── Controllers/           # Auth, Dashboard, Pais, Ubicacion, Moneda, Planilla, Usuario
+│   └── Views/                 # Layouts (main, auth) y vistas puras por módulo
+├── config/                    # db.example.php, db.local.php (ignorado), installed.lock (ignorado)
+├── database/schema.sql        # Esquema completo de MariaDB
+├── install/                   # Asistente web de instalación paso a paso
+├── assets/                    # CSS (incluyendo @media print) y JavaScript
+└── uploads/monedas/           # Fotografías de monedas (excluidas de Git)
+```
 
 ## Requisitos del servidor
 

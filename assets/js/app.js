@@ -381,12 +381,14 @@ function initPaisesModals() {
             if (alertEl) alertEl.innerHTML = '';
 
             if (mode === 'edit') {
+                if (form && form.getAttribute('data-edit-url')) form.action = form.getAttribute('data-edit-url');
                 if (titleEl) titleEl.textContent = 'Editar País';
                 if (actionEl) actionEl.value = 'update';
                 if (idEl) idEl.value = trigger.getAttribute('data-id') || '';
                 if (nombreEl) nombreEl.value = trigger.getAttribute('data-nombre') || '';
                 if (isoEl) isoEl.value = (trigger.getAttribute('data-codigo-iso') || '').toUpperCase();
             } else {
+                if (form && form.getAttribute('data-create-url')) form.action = form.getAttribute('data-create-url');
                 if (titleEl) titleEl.textContent = 'Nuevo País';
                 if (actionEl) actionEl.value = 'create';
                 if (idEl) idEl.value = '';
@@ -451,6 +453,7 @@ function initUbicacionesModals() {
             if (alertEl) alertEl.innerHTML = '';
 
             if (mode === 'edit') {
+                if (form && form.getAttribute('data-edit-url')) form.action = form.getAttribute('data-edit-url');
                 if (titleEl) titleEl.textContent = 'Editar Ubicación';
                 if (actionEl) actionEl.value = 'update';
                 if (idEl) idEl.value = trigger.getAttribute('data-id') || '';
@@ -459,6 +462,7 @@ function initUbicacionesModals() {
                 if (tipoEl) tipoEl.value = trigger.getAttribute('data-tipo') || 'album';
                 if (descEl) descEl.value = trigger.getAttribute('data-descripcion') || '';
             } else {
+                if (form && form.getAttribute('data-create-url')) form.action = form.getAttribute('data-create-url');
                 if (titleEl) titleEl.textContent = 'Nueva Ubicación';
                 if (actionEl) actionEl.value = 'create';
                 if (idEl) idEl.value = '';
@@ -627,6 +631,9 @@ function initMovimientoModal() {
         if (form) form.querySelectorAll('.is-invalid').forEach((el) => el.classList.remove('is-invalid'));
         if (alertEl) alertEl.innerHTML = '';
 
+        const actionUrl = trigger.getAttribute('data-action-url');
+        if (form && actionUrl) form.action = actionUrl;
+
         const idEl = document.getElementById('movMonedaId');
         const tituloEl = document.getElementById('movMonedaTitulo');
         const stockEl = document.getElementById('movStockActual');
@@ -655,6 +662,10 @@ function initDeleteMonedaModal() {
     delModal.addEventListener('show.bs.modal', (event) => {
         const trigger = event.relatedTarget;
         if (!trigger) return;
+
+        const form = delModal.querySelector('form');
+        const actionUrl = trigger.getAttribute('data-action-url');
+        if (form && actionUrl) form.action = actionUrl;
 
         const idEl = document.getElementById('deleteMonedaId');
         const tituloEl = document.getElementById('deleteMonedaTitulo');
