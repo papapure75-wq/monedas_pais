@@ -9,6 +9,7 @@
  * - Vista previa de fotografías de monedas (JPG/PNG/WEBP máx. 3 MB).
  */
 document.addEventListener('DOMContentLoaded', () => {
+    initModalPortals();
     initSidebarToggle();
     initGlobalSearchShortcut();
     initToasts();
@@ -36,6 +37,18 @@ function normalizeText(str) {
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '');
+}
+
+/**
+ * Portal global de modales Bootstrap 5: mueve cualquier .modal anidado
+ * directamente a document.body para evitar conflictos de stacking context.
+ */
+function initModalPortals() {
+    document.querySelectorAll('.modal').forEach((modalEl) => {
+        if (modalEl.parentElement !== document.body) {
+            document.body.appendChild(modalEl);
+        }
+    });
 }
 
 function initPasswordToggles() {

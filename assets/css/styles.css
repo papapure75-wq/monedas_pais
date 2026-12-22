@@ -69,20 +69,32 @@ h1, .h1, .cs-serif {
     color: #FFFFFF;
 }
 
-/* Animación sutil de entrada */
+/* Animación sutil de entrada (sin transform para no crear stacking context sobre modales) */
 @keyframes csFadeUp {
     from {
         opacity: 0;
-        transform: translateY(10px);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
     }
 }
 
 .cs-fade-up {
-    animation: csFadeUp 0.32s ease-out both;
+    animation: csFadeUp 0.24s ease-out;
+}
+
+/* Jerarquía oficial de z-index para modales Bootstrap 5 */
+.modal-backdrop {
+    z-index: 1050;
+}
+
+.modal {
+    z-index: 1055;
+}
+
+#lightboxModal,
+#csConfirmModal {
+    z-index: 1060;
 }
 
 /* ============================================================================
