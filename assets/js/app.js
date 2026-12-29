@@ -411,33 +411,91 @@ function initFormValidation() {
 
 function initPaisesTableAndModals() {
     const searchInput = document.querySelector('[data-paises-search]');
-    const ownedSwitch = document.querySelector('[data-paises-only-owned]');
+    const statusButtons = document.querySelectorAll('[data-paises-status]');
+    const resetButtons = document.querySelectorAll('[data-paises-reset]');
     const table = document.getElementById('paisesTable');
 
     if (table && searchInput) {
         const countEl = document.getElementById('paisesCount');
         const emptyRow = document.getElementById('paisesEmptyRow');
+        const activeBadge = document.getElementById('paisesActiveFilterBadge');
+        const resetBtn = document.getElementById('paisesResetFiltersBtn');
+        let currentStatus = 'all';
+
+        const statusLabels = {
+            owned: 'En mi colección',
+            missing: 'No en colección',
+        };
 
         const applyFilter = () => {
             const q = normalizeText(searchInput.value.trim());
-            const onlyOwned = ownedSwitch ? ownedSwitch.checked : false;
             const rows = table.querySelectorAll('tbody tr[data-pais-row]');
             let visible = 0;
 
             rows.forEach((row) => {
                 const text = normalizeText(row.getAttribute('data-filter-text') || '');
                 const hasCoins = row.getAttribute('data-has-coins') === '1';
-                const show = (q === '' || text.includes(q)) && (!onlyOwned || hasCoins);
+
+                let matchStatus = true;
+                if (currentStatus === 'owned') {
+                    matchStatus = hasCoins;
+                } else if (currentStatus === 'missing') {
+                    matchStatus = !hasCoins;
+                }
+
+                const show = (q === '' || text.includes(q)) && matchStatus;
                 row.classList.toggle('d-none', !show);
-                if (show) visible++;
+                if (show) {
+                    visible++;
+                    const numCell = row.querySelector('[data-pais-index]');
+                    if (numCell) numCell.textContent = String(visible);
+                }
             });
 
             if (emptyRow) emptyRow.classList.toggle('d-none', visible > 0);
             if (countEl) countEl.textContent = String(visible);
+
+            const hasFilters = q !== '' || currentStatus !== 'all';
+            if (resetBtn) resetBtn.classList.toggle('d-none', !hasFilters);
+
+            if (activeBadge) {
+                if (currentStatus !== 'all' && statusLabels[currentStatus]) {
+                    activeBadge.textContent = statusLabels[currentStatus];
+                    activeBadge.classList.remove('d-none');
+                } else {
+                    activeBadge.textContent = '';
+                    activeBadge.classList.add('d-none');
+                }
+            }
         };
 
+        statusButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                currentStatus = btn.getAttribute('data-paises-status') || 'all';
+                statusButtons.forEach((other) => {
+                    const isActive = other === btn;
+                    other.classList.toggle('is-active', isActive);
+                    other.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                });
+                applyFilter();
+            });
+        });
+
+        resetButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                searchInput.value = '';
+                currentStatus = 'all';
+                statusButtons.forEach((other) => {
+                    const isAll = other.getAttribute('data-paises-status') === 'all';
+                    other.classList.toggle('is-active', isAll);
+                    other.setAttribute('aria-pressed', isAll ? 'true' : 'false');
+                });
+                applyFilter();
+                searchInput.focus();
+            });
+        });
+
         searchInput.addEventListener('input', applyFilter);
-        if (ownedSwitch) ownedSwitch.addEventListener('change', applyFilter);
     }
 
     const paisModal = document.getElementById('paisModal');

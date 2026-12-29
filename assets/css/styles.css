@@ -197,6 +197,82 @@ h1, .h1, .cs-serif {
     border-bottom-left-radius: 0;
 }
 
+/* Control segmentado para filtros de estado (ej. Países) */
+.cs-segmented-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    min-height: 42px;
+    background-color: var(--cs-navy-tint);
+    border: 1px solid #DDE3EC;
+    border-radius: 12px;
+    width: 100%;
+}
+
+.cs-segmented-btn {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 32px;
+    padding: 0.35rem 0.7rem;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--cs-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.cs-segmented-btn:hover {
+    color: var(--cs-navy);
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.cs-segmented-btn .cs-seg-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background-color: rgba(15, 34, 56, 0.08);
+    color: var(--cs-navy);
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.cs-segmented-btn.is-active {
+    background-color: var(--cs-navy);
+    color: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(15, 34, 56, 0.18);
+}
+
+.cs-segmented-btn.is-active .cs-seg-count {
+    background-color: rgba(197, 160, 89, 0.28);
+    color: #F3D99B;
+}
+
+.cs-segmented-btn[data-status="owned"].is-active i {
+    color: var(--cs-gold) !important;
+}
+
+@media (max-width: 575.98px) {
+    .cs-segmented-filter {
+        flex-wrap: wrap;
+    }
+    .cs-segmented-btn {
+        flex: 1 1 auto;
+    }
+}
+
 .app-footer {
     background: transparent;
     border-top: 1px solid rgba(15, 34, 56, 0.08);

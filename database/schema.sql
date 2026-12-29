@@ -253,7 +253,10 @@ INSERT IGNORE INTO `paises` (`nombre`, `codigo_iso`, `moneda_oficial`, `simbolo_
     ('Yemen', 'YE', 'Rial yemení', 'YER', 'YER'),
     ('Yibuti', 'DJ', 'Franco yibutiano', 'DJF', 'DJF'),
     ('Zambia', 'ZM', 'Kwacha zambiano', 'ZMW', 'ZMW'),
-    ('Zimbabue', 'ZW', 'Oro de Zimbabue (ZiG)', 'ZWG', 'ZWG');
+    ('Zimbabue', 'ZW', 'Oro de Zimbabue (ZiG)', 'ZWG', 'ZWG'),
+    ('Antillas Holandesas', 'AN', 'Florín antillano neerlandés', 'ƒ', 'ANG'),
+    ('Aruba', 'AW', 'Florín arubeño', 'ƒ', 'AWG'),
+    ('Hong Kong', 'HK', 'Dólar de Hong Kong', 'HK$', 'HKD');
 
 -- ----------------------------------------------------------------------------
 -- 4. Tabla: albumes

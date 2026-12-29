@@ -4,20 +4,23 @@ declare(strict_types=1);
 use App\Core\Auth;
 use App\Core\Url;
 
+$totalPaises      = count($paises);
 $paisesConMonedas = 0;
 foreach ($paises as $p) {
     if ((int) $p['total_monedas'] > 0) {
         $paisesConMonedas++;
     }
 }
+$paisesSinMonedas = $totalPaises - $paisesConMonedas;
 ?>
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
         <h1 class="h3 fw-bold text-navy mb-1">Países del Mundo</h1>
         <p class="text-muted mb-0">
-            Catálogo mundial precargado (<strong class="text-navy"><?= count($paises) ?></strong> países &middot;
-            <strong class="text-gold"><?= $paisesConMonedas ?></strong> en tu colección).
+            Catálogo mundial precargado (<strong class="text-navy"><?= $totalPaises ?></strong> países &middot;
+            <strong class="text-gold"><?= $paisesConMonedas ?></strong> en tu colección &middot;
+            <strong class="text-secondary"><?= $paisesSinMonedas ?></strong> faltantes).
         </p>
     </div>
     <button
@@ -31,30 +34,84 @@ foreach ($paises as $p) {
     </button>
 </div>
 
-<div class="cs-card">
-    <div class="card-header bg-transparent border-bottom py-3 px-4">
-        <div class="row g-2 align-items-center">
-            <div class="col-12 col-md-5">
-                <div class="input-group input-group-sm">
-                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                    <input type="search" id="searchPaises" class="form-control border-start-0" placeholder="Buscar por país, ISO, moneda o código (ej. Euro, EUR, Bolívar)..." data-paises-search aria-label="Buscar países">
-                </div>
+<!-- Barra de búsqueda y filtro por estado -->
+<div class="cs-filter-card mb-3">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-xl-5">
+            <label for="searchPaises" class="form-label small fw-semibold text-navy mb-1">Buscar país o moneda</label>
+            <div class="input-group">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                <input
+                    type="search"
+                    id="searchPaises"
+                    class="form-control border-start-0"
+                    placeholder="País, código ISO, moneda o símbolo (ej. EUR, Bolívar)..."
+                    data-paises-search
+                    aria-label="Buscar países"
+                >
             </div>
-            <div class="col-12 col-sm-6 col-md-4">
-                <div class="form-check form-switch m-0">
-                    <input class="form-check-input" type="checkbox" role="switch" id="soloPaisesConMonedas" data-paises-only-owned>
-                    <label class="form-check-label small fw-semibold text-navy" for="soloPaisesConMonedas">
-                        Solo países con monedas en mi colección
-                    </label>
-                </div>
-            </div>
-            <div class="col-12 col-sm-6 col-md-3 text-sm-end">
-                <span class="text-muted small">
-                    Mostrando <strong class="text-navy" id="paisesCount"><?= count($paises) ?></strong> de <?= count($paises) ?>
-                </span>
+        </div>
+
+        <div class="col-12 col-xl-7">
+            <label class="form-label small fw-semibold text-navy mb-1 d-block">Estado en mi colección</label>
+            <div class="cs-segmented-filter" role="group" aria-label="Filtrar países por estado en la colección" data-paises-status-group>
+                <button
+                    type="button"
+                    class="cs-segmented-btn is-active"
+                    data-paises-status="all"
+                    data-status="all"
+                    aria-pressed="true"
+                >
+                    <i class="bi bi-globe2"></i>
+                    <span>Todos</span>
+                    <span class="cs-seg-count"><?= $totalPaises ?></span>
+                </button>
+                <button
+                    type="button"
+                    class="cs-segmented-btn"
+                    data-paises-status="owned"
+                    data-status="owned"
+                    aria-pressed="false"
+                >
+                    <i class="bi bi-star-fill text-gold"></i>
+                    <span>En mi colección</span>
+                    <span class="cs-seg-count"><?= $paisesConMonedas ?></span>
+                </button>
+                <button
+                    type="button"
+                    class="cs-segmented-btn"
+                    data-paises-status="missing"
+                    data-status="missing"
+                    aria-pressed="false"
+                >
+                    <i class="bi bi-dash-circle"></i>
+                    <span>No en colección</span>
+                    <span class="cs-seg-count"><?= $paisesSinMonedas ?></span>
+                </button>
             </div>
         </div>
     </div>
+</div>
+
+<!-- Resumen dinámico y limpieza rápida -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 px-1">
+    <div class="small text-muted cs-tabular d-flex flex-wrap align-items-center gap-2">
+        <span>
+            Mostrando <strong class="text-navy" id="paisesCount"><?= $totalPaises ?></strong> de <strong class="text-navy"><?= $totalPaises ?></strong> países
+        </span>
+        <span class="badge rounded-pill badge-cs-gold d-none" id="paisesActiveFilterBadge"></span>
+    </div>
+    <button
+        type="button"
+        class="btn btn-sm btn-cs-outline-navy d-none"
+        id="paisesResetFiltersBtn"
+        data-paises-reset
+    >
+        <i class="bi bi-x-lg me-1"></i>Limpiar filtros
+    </button>
+</div>
+
+<div class="cs-card overflow-hidden">
 
     <div class="table-responsive">
         <table class="table cs-table align-middle mb-0" id="paisesTable">
@@ -88,7 +145,7 @@ foreach ($paises as $p) {
                         data-filter-text="<?= Url::e($searchBlob) ?>"
                         data-has-coins="<?= $hasCoins ? '1' : '0' ?>"
                     >
-                        <td class="ps-4 text-muted small"><?= $index + 1 ?></td>
+                        <td class="ps-4 text-muted small cs-tabular" data-pais-index><?= $index + 1 ?></td>
                         <td class="fw-semibold text-navy">
                             <?php if ($hasCoins): ?>
                                 <i class="bi bi-star-fill text-gold me-1" title="Presente en tu colección"></i>
@@ -160,8 +217,12 @@ foreach ($paises as $p) {
                     </tr>
                 <?php endforeach; ?>
                 <tr class="d-none" id="paisesEmptyRow">
-                    <td colspan="6" class="text-center py-4 text-muted">
-                        <i class="bi bi-search me-1"></i>No se encontraron países que coincidan con tu búsqueda.
+                    <td colspan="6" class="text-center py-5 text-muted">
+                        <i class="bi bi-search fs-3 text-gold d-block mb-2 opacity-50"></i>
+                        <div class="mb-2">No se encontraron países que coincidan con los filtros actuales.</div>
+                        <button type="button" class="btn btn-sm btn-cs-outline-navy px-3" data-paises-reset>
+                            Mostrar todos los países
+                        </button>
                     </td>
                 </tr>
             </tbody>
