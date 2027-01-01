@@ -141,6 +141,7 @@ $configPayload = [
                     <button type="button" class="cs-map-ctrl-btn" id="btnMapZoomOut" title="Alejar (−)"><i class="bi bi-dash-lg"></i></button>
                     <button type="button" class="cs-map-ctrl-btn" id="btnMapReset" title="Restablecer vista mundial"><i class="bi bi-globe2"></i></button>
                     <button type="button" class="cs-map-ctrl-btn is-star-on" id="btnMapToggleStars" title="Mostrar u ocultar estrellas doradas" aria-pressed="true"><i class="bi bi-star-fill"></i></button>
+                    <button type="button" class="cs-map-ctrl-btn is-label-on" id="btnMapToggleLabels" title="Mostrar u ocultar nombres de países" aria-pressed="true"><i class="bi bi-fonts"></i></button>
                     <button type="button" class="cs-map-ctrl-btn" id="btnMapFullscreen" title="Pantalla completa"><i class="bi bi-arrows-fullscreen"></i></button>
                 </div>
 

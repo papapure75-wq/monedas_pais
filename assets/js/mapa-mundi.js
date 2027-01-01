@@ -61,7 +61,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let explorerQuery = '';
     let selectedPaisId = null;
     let showStars = true;
+    let showLabels = true;
+    let currentZoomTransform = d3.zoomIdentity;
     let currentZoomK = 1;
+    let labelItems = [];
     const detailCache = new Map();
     const featureByPaisId = new Map();
 
@@ -121,12 +124,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const countriesLayer = mapRoot.append('g').attr('class', 'cs-map-countries');
     const bordersLayer = mapRoot.append('g').attr('class', 'cs-map-borders');
     const starsLayer = mapRoot.append('g').attr('class', 'cs-map-stars');
+    const labelsLayer = mapRoot.append('g').attr('class', 'cs-map-labels');
 
     // Comportamiento de zoom y paneo suave
     const zoom = d3.zoom()
         .scaleExtent([1, 14])
         .translateExtent([[-80, -60], [VIEW_W + 80, VIEW_H + 60]])
         .on('zoom', (event) => {
+            currentZoomTransform = event.transform;
             currentZoomK = event.transform.k;
             mapRoot.attr('transform', event.transform);
             countriesLayer.selectAll('path.cs-country-path')
@@ -138,6 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
             bordersLayer.selectAll('path')
                 .attr('stroke-width', 0.45 / currentZoomK);
             updateStarsScale();
+            updateLabelsLayout();
         });
 
     svg.call(zoom).on('dblclick.zoom', null);
@@ -317,6 +323,91 @@ document.addEventListener('DOMContentLoaded', () => {
                 .attr('class', 'cs-star-shape')
                 .attr('d', starPathD)
                 .attr('filter', 'url(#csStarGlow)');
+
+            // Construir etiquetas de nombres para todos los países (centroide del polígono principal o coordenadas)
+            const starPosByPaisId = new Map();
+            starData.forEach((sd) => starPosByPaisId.set(Number(sd.pais.id), sd.proj));
+
+            labelItems = paises.map((p) => {
+                const pid = Number(p.id);
+                const feat = featureByPaisId.get(pid) || null;
+                let anchor = null;
+                let mainArea = 0;
+
+                if (feat) {
+                    const best = computeMainPolygonCentroidAndArea(feat, geoPath);
+                    if (best) {
+                        anchor = best.centroid;
+                        mainArea = best.area;
+                    }
+                }
+
+                if ((!anchor || Number.isNaN(anchor[0]) || Number.isNaN(anchor[1])) && p.lng !== null && p.lat !== null) {
+                    anchor = projection([Number(p.lng), Number(p.lat)]);
+                }
+
+                if (!anchor || Number.isNaN(anchor[0]) || Number.isNaN(anchor[1])) {
+                    return null;
+                }
+
+                // Si el país tiene estrella dorada, anclar debajo de su estrella cuando estén próximos para que formen un par limpio
+                const starProj = starPosByPaisId.get(pid) || null;
+                let hasNearbyStar = false;
+                if (starProj) {
+                    const dist = Math.hypot(anchor[0] - starProj[0], anchor[1] - starProj[1]);
+                    if (dist < 52) {
+                        anchor = [starProj[0], starProj[1]];
+                        hasNearbyStar = true;
+                    }
+                }
+
+                return {
+                    pais: p,
+                    id: pid,
+                    label: p.nombre,
+                    charLen: p.nombre.length,
+                    x: anchor[0],
+                    y: anchor[1],
+                    area: mainArea,
+                    owned: p.registros > 0,
+                    starProj,
+                    hasNearbyStar,
+                    el: null,
+                };
+            }).filter(Boolean);
+
+            // Orden de prioridad visual: seleccionados -> con monedas (mayor área/piezas) -> mayor superficie geográfica
+            labelItems.sort((a, b) => {
+                if (a.owned !== b.owned) return a.owned ? -1 : 1;
+                if (a.owned && b.owned && b.area !== a.area) return b.area - a.area;
+                return b.area - a.area;
+            });
+
+            labelsLayer.selectAll('text.cs-country-label')
+                .data(labelItems, (d) => d.id)
+                .join('text')
+                .attr('class', (d) => `cs-country-label ${d.owned ? 'is-owned' : 'is-empty'}`)
+                .attr('text-anchor', 'middle')
+                .attr('dominant-baseline', 'central')
+                .text((d) => d.label)
+                .each(function (d) {
+                    d.el = this;
+                })
+                .on('mouseenter', (event, d) => {
+                    showTooltip(event, d.pais, d.pais.nombre);
+                })
+                .on('mousemove', (event) => {
+                    positionTooltip(event);
+                })
+                .on('mouseleave', () => {
+                    hideTooltip();
+                })
+                .on('click', (event, d) => {
+                    event.stopPropagation();
+                    selectAndOpenPais(d.pais, { fly: false });
+                });
+
+            updateLabelsLayout();
         })
         .catch(() => {
             if (loadingEl) {
@@ -425,6 +516,10 @@ document.addEventListener('DOMContentLoaded', () => {
             .classed('is-selected', (d) => Boolean(d.pais && Number(d.pais.id) === selectedPaisId))
             .attr('stroke', (d) => (d.pais && Number(d.pais.id) === selectedPaisId ? '#C5A059' : '#FFFFFF'))
             .attr('stroke-width', (d) => ((d.pais && Number(d.pais.id) === selectedPaisId ? 1.6 : 0.55) / currentZoomK));
+
+        labelsLayer.selectAll('text.cs-country-label')
+            .classed('is-selected', (d) => d.id === selectedPaisId);
+        updateLabelsLayout();
 
         document.querySelectorAll('[data-explorer-pais-id]').forEach((rowEl) => {
             const isSel = Number(rowEl.getAttribute('data-explorer-pais-id')) === selectedPaisId;
@@ -596,6 +691,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnZoomOut = document.getElementById('btnMapZoomOut');
     const btnReset = document.getElementById('btnMapReset');
     const btnToggleStars = document.getElementById('btnMapToggleStars');
+    const btnToggleLabels = document.getElementById('btnMapToggleLabels');
     const btnFullscreen = document.getElementById('btnMapFullscreen');
     const mapCardEl = document.getElementById('worldMapCard');
 
@@ -627,6 +723,18 @@ document.addEventListener('DOMContentLoaded', () => {
             starsLayer.classed('d-none', !showStars);
             btnToggleStars.classList.toggle('is-star-on', showStars);
             btnToggleStars.setAttribute('aria-pressed', showStars ? 'true' : 'false');
+            updateLabelsLayout();
+        });
+    }
+    if (btnToggleLabels) {
+        btnToggleLabels.addEventListener('click', () => {
+            showLabels = !showLabels;
+            labelsLayer.classed('d-none', !showLabels);
+            btnToggleLabels.classList.toggle('is-label-on', showLabels);
+            btnToggleLabels.setAttribute('aria-pressed', showLabels ? 'true' : 'false');
+            if (showLabels) {
+                updateLabelsLayout();
+            }
         });
     }
     if (btnFullscreen && mapCardEl) {
@@ -915,6 +1023,136 @@ document.addEventListener('DOMContentLoaded', () => {
                 }).join('')}
             </div>
         `;
+    }
+
+    // =========================================================================
+    // Posicionamiento progresivo sin colisiones para nombres de países
+    // =========================================================================
+    function computeMainPolygonCentroidAndArea(feature, pathGen) {
+        if (!feature || !feature.geometry) return null;
+        const geom = feature.geometry;
+        if (geom.type === 'Polygon') {
+            return {
+                centroid: pathGen.centroid(feature),
+                area: pathGen.area(feature),
+            };
+        }
+        if (geom.type === 'MultiPolygon' && Array.isArray(geom.coordinates)) {
+            let bestArea = -1;
+            let bestCentroid = null;
+            geom.coordinates.forEach((polyCoords) => {
+                const subFeat = { type: 'Feature', geometry: { type: 'Polygon', coordinates: polyCoords } };
+                const a = pathGen.area(subFeat);
+                if (a > bestArea) {
+                    bestArea = a;
+                    bestCentroid = pathGen.centroid(subFeat);
+                }
+            });
+            if (bestCentroid) {
+                return { centroid: bestCentroid, area: bestArea };
+            }
+        }
+        return {
+            centroid: pathGen.centroid(feature),
+            area: pathGen.area(feature),
+        };
+    }
+
+    function updateLabelsLayout() {
+        if (!showLabels || labelItems.length === 0) return;
+
+        const k = currentZoomK;
+        const tx = currentZoomTransform.x;
+        const ty = currentZoomTransform.y;
+
+        // Umbral progresivo de área para países sin monedas según nivel de zoom
+        let minEmptyArea = 28;
+        if (k >= 4.2) minEmptyArea = 0;
+        else if (k >= 2.4) minEmptyArea = 1.2;
+        else if (k >= 1.45) minEmptyArea = 7;
+
+        const occupied = [];
+
+        // Reservar cajas pequeñas de las estrellas visibles para que ningún texto tape una estrella
+        if (showStars) {
+            const starR = 5.5 * Math.sqrt(k);
+            labelItems.forEach((it) => {
+                if (it.starProj) {
+                    const sx = it.starProj[0] * k + tx;
+                    const sy = it.starProj[1] * k + ty;
+                    occupied.push({
+                        x0: sx - starR,
+                        y0: sy - starR,
+                        x1: sx + starR,
+                        y1: sy + starR,
+                    });
+                }
+            });
+        }
+
+        // Ordenar poniendo primero el país seleccionado si existe
+        const ordered = selectedPaisId !== null
+            ? [
+                ...labelItems.filter((it) => it.id === selectedPaisId),
+                ...labelItems.filter((it) => it.id !== selectedPaisId),
+            ]
+            : labelItems;
+
+        ordered.forEach((it) => {
+            if (!it.el) return;
+            const isSel = it.id === selectedPaisId;
+
+            if (!isSel && !it.owned && it.area < minEmptyArea) {
+                it.el.setAttribute('visibility', 'hidden');
+                return;
+            }
+
+            const screenFont = isSel ? 11.2 : (it.owned ? 10.2 : (it.area >= 220 ? 9.8 : 9.0));
+            const starOffsetScreenY = (showStars && it.hasNearbyStar) ? (6.2 * Math.sqrt(k) + screenFont * 0.58 + 1.8) : 0;
+
+            const sx = it.x * k + tx;
+            const sy = it.y * k + ty + starOffsetScreenY;
+
+            // Descartar etiquetas fuera del viewport visible para liberar espacio a países vecinos
+            if (sx < -40 || sx > VIEW_W + 40 || sy < -20 || sy > VIEW_H + 20) {
+                it.el.setAttribute('visibility', 'hidden');
+                return;
+            }
+
+            const halfW = (it.charLen * screenFont * 0.29) + 3;
+            const halfH = screenFont * 0.52 + 1.2;
+            const box = {
+                x0: sx - halfW,
+                y0: sy - halfH,
+                x1: sx + halfW,
+                y1: sy + halfH,
+            };
+
+            let collides = false;
+            if (!isSel) {
+                for (let i = 0; i < occupied.length; i++) {
+                    const ob = occupied[i];
+                    if (box.x0 < ob.x1 && box.x1 > ob.x0 && box.y0 < ob.y1 && box.y1 > ob.y0) {
+                        collides = true;
+                        break;
+                    }
+                }
+            }
+
+            if (collides) {
+                it.el.setAttribute('visibility', 'hidden');
+                return;
+            }
+
+            occupied.push(box);
+
+            const svgY = it.y + (starOffsetScreenY / k);
+            it.el.setAttribute('x', it.x.toFixed(2));
+            it.el.setAttribute('y', svgY.toFixed(2));
+            it.el.setAttribute('font-size', `${(screenFont / k).toFixed(3)}px`);
+            it.el.setAttribute('stroke-width', `${((it.owned || isSel ? 2.6 : 2.3) / k).toFixed(3)}px`);
+            it.el.setAttribute('visibility', 'visible');
+        });
     }
 
     // =========================================================================
