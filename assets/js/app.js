@@ -235,6 +235,14 @@ function initDenominacionAutofill() {
     });
 
     updateHint();
+    if (paisSelect.value && unidadInput.value.trim() === '' && unidadInput.getAttribute('data-autofilled') === 'true') {
+        const { simbolo, codigo } = getSelectedCurrency();
+        const shortSymbol = simbolo || codigo;
+        if (shortSymbol !== '') {
+            unidadInput.value = shortSymbol;
+            unidadInput.setAttribute('data-autofilled', 'true');
+        }
+    }
     updatePreview();
 }
 

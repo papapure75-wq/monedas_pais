@@ -37,6 +37,40 @@ final class Pais
         return $this->db->query($sql)->fetchAll();
     }
 
+    public function allForWorldMap(): array
+    {
+        $sql = 'SELECT p.id, p.nombre, p.codigo_iso, p.codigo_iso_num, p.continente,
+                       p.latitud, p.longitud, p.moneda_oficial, p.simbolo_moneda, p.codigo_moneda,
+                       COUNT(m.id) AS registros,
+                       COALESCE(SUM(m.cantidad), 0) AS total_piezas,
+                       COALESCE(SUM(m.repetidas), 0) AS total_repetidas
+                FROM paises p
+                LEFT JOIN monedas m ON m.pais_id = p.id
+                GROUP BY p.id, p.nombre, p.codigo_iso, p.codigo_iso_num, p.continente,
+                         p.latitud, p.longitud, p.moneda_oficial, p.simbolo_moneda, p.codigo_moneda
+                ORDER BY p.nombre ASC';
+        return $this->db->query($sql)->fetchAll();
+    }
+
+    public function findForWorldMap(int $id): ?array
+    {
+        $sql = 'SELECT p.id, p.nombre, p.codigo_iso, p.codigo_iso_num, p.continente,
+                       p.latitud, p.longitud, p.moneda_oficial, p.simbolo_moneda, p.codigo_moneda,
+                       COUNT(m.id) AS registros,
+                       COALESCE(SUM(m.cantidad), 0) AS total_piezas,
+                       COALESCE(SUM(m.repetidas), 0) AS total_repetidas
+                FROM paises p
+                LEFT JOIN monedas m ON m.pais_id = p.id
+                WHERE p.id = :id
+                GROUP BY p.id, p.nombre, p.codigo_iso, p.codigo_iso_num, p.continente,
+                         p.latitud, p.longitud, p.moneda_oficial, p.simbolo_moneda, p.codigo_moneda
+                LIMIT 1';
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
     public function findById(int $id): ?array
     {
         $stmt = $this->db->prepare(

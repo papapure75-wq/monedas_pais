@@ -14,5 +14,5 @@ if (!defined('APP_TAGLINE')) {
 }
 
 if (!defined('APP_ASSET_VERSION')) {
-    define('APP_ASSET_VERSION', '10');
+    define('APP_ASSET_VERSION', '11');
 }

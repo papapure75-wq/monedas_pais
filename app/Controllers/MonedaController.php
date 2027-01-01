@@ -127,6 +127,14 @@ final class MonedaController extends Controller
             ? (string) $_GET['album_id']
             : '';
 
+        $preselectedPais = 0;
+        if (isset($_GET['pais_id']) && ctype_digit((string) $_GET['pais_id'])) {
+            $candidatePaisId = (int) $_GET['pais_id'];
+            if ($candidatePaisId > 0 && $paisModel->findById($candidatePaisId) !== null) {
+                $preselectedPais = $candidatePaisId;
+            }
+        }
+
         $this->view('monedas/crear', [
             'pageTitle'  => 'Nueva Moneda',
             'activePage' => 'monedas',
@@ -136,7 +144,7 @@ final class MonedaController extends Controller
             'paises'     => $paisModel->all(),
             'albumes'    => $albumModel->all(),
             'formData'   => [
-                'pais_id'       => 0,
+                'pais_id'       => $preselectedPais,
                 'album_id'      => $preselectedAlbum,
                 'valor_facial'  => '',
                 'unidad_moneda' => '',

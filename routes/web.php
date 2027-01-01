@@ -4,6 +4,7 @@ declare(strict_types=1);
 use App\Controllers\AlbumController;
 use App\Controllers\AuthController;
 use App\Controllers\DashboardController;
+use App\Controllers\MapaController;
 use App\Controllers\MonedaController;
 use App\Controllers\PaisController;
 use App\Controllers\PlanillaController;
@@ -44,6 +45,10 @@ $router->get('/monedas/editar/{id}', [MonedaController::class, 'edit']);
 $router->post('/monedas/editar/{id}', [MonedaController::class, 'update']);
 $router->get('/monedas/ver/{id}', [MonedaController::class, 'show']);
 $router->post('/monedas/eliminar/{id}', [MonedaController::class, 'delete']);
+
+// Mapa Mundi interactivo
+$router->get('/mapa-mundi', [MapaController::class, 'index']);
+$router->get('/mapa-mundi/pais/{id}', [MapaController::class, 'paisDetalle']);
 
 // Planillas y Reportes
 $router->get('/planillas', [PlanillaController::class, 'index']);

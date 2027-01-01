@@ -14,6 +14,7 @@ $sectionLabels = [
     'dashboard'      => 'Principal',
     'monedas'        => 'Colección',
     'albumes'        => 'Colección',
+    'mapa_mundi'     => 'Colección',
     'planillas'      => 'Reportes',
     'paises'         => 'Catálogo',
     'usuarios'       => 'Administración',
@@ -58,6 +59,11 @@ $renderSidebarNav = static function (string $activePage) use ($assetVer, $curren
             <li class="nav-item">
                 <a href="<?= Url::e(Url::to('/albumes')) ?>" class="nav-link sidebar-link d-flex align-items-center gap-2 <?= $activePage === 'albumes' ? 'active' : '' ?>" title="Álbumes">
                     <i class="bi bi-journal-bookmark"></i><span class="sidebar-text">Álbumes</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="<?= Url::e(Url::to('/mapa-mundi')) ?>" class="nav-link sidebar-link d-flex align-items-center gap-2 <?= $activePage === 'mapa_mundi' ? 'active' : '' ?>" title="Mapa Mundi">
+                    <i class="bi bi-globe-americas"></i><span class="sidebar-text">Mapa Mundi</span>
                 </a>
             </li>
             <?php endif; ?>
@@ -300,5 +306,10 @@ if (localStorage.getItem('cs_sidebar_collapsed') === '1') {
 <script src="<?= Url::e(Url::asset('vendor/bootstrap/js/bootstrap.bundle.min.js?v=' . $assetVer)) ?>"></script>
 <script src="<?= Url::e(Url::asset('vendor/tom-select/js/tom-select.complete.min.js?v=' . $assetVer)) ?>"></script>
 <script src="<?= Url::e(Url::asset('js/app.js?v=' . $assetVer)) ?>"></script>
+<?php if (!empty($extraScripts) && is_array($extraScripts)): ?>
+    <?php foreach ($extraScripts as $scriptUrl): ?>
+        <script src="<?= Url::e((string) $scriptUrl) ?>"></script>
+    <?php endforeach; ?>
+<?php endif; ?>
 </body>
 </html>

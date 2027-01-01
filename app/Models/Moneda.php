@@ -93,6 +93,20 @@ final class Moneda
         return $stmt->fetchAll();
     }
 
+    public function byPais(int $paisId): array
+    {
+        $sql = 'SELECT m.id, m.denominacion, m.anio, m.cantidad, m.repetidas,
+                       m.imagen_anverso, m.descripcion, m.album_id,
+                       a.nombre AS album_nombre
+                FROM monedas m
+                LEFT JOIN albumes a ON a.id = m.album_id
+                WHERE m.pais_id = :pais_id
+                ORDER BY (m.anio IS NULL) ASC, m.anio DESC, m.id DESC';
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':pais_id' => $paisId]);
+        return $stmt->fetchAll();
+    }
+
     public function findById(int $id): ?array
     {
         $stmt = $this->db->prepare('SELECT * FROM monedas WHERE id = :id LIMIT 1');
