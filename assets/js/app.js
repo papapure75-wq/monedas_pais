@@ -1217,14 +1217,24 @@ function initTomSelects() {
             },
             render: {
                 option(data, escape) {
-                    const iso = isPais && (data.iso || isoMap[data.value]) ? (data.iso || isoMap[data.value]) : '';
-                    const isoHtml = iso ? `<span class="ts-iso-pill">${escape(iso)}</span>` : '';
-                    return `<div><span class="text-truncate">${escape(data.text)}</span>${isoHtml}</div>`;
+                    const rawIso = isPais && (data.iso || isoMap[data.value]) ? String(data.iso || isoMap[data.value]).trim() : '';
+                    const isoLower = /^[a-zA-Z]{2}$/.test(rawIso) ? rawIso.toLowerCase() : '';
+                    const isoUpper = rawIso ? rawIso.toUpperCase() : '';
+                    const flagHtml = isoLower
+                        ? `<span class="fi fi-${escape(isoLower)} cs-flag cs-flag-sm me-2" aria-hidden="true"></span>`
+                        : (isPais ? '<i class="bi bi-globe2 text-muted me-2" aria-hidden="true"></i>' : '');
+                    const isoHtml = isoUpper ? `<span class="ts-iso-pill">${escape(isoUpper)}</span>` : '';
+                    return `<div class="d-flex align-items-center justify-content-between gap-2"><span class="d-inline-flex align-items-center text-truncate">${flagHtml}<span class="text-truncate">${escape(data.text)}</span></span>${isoHtml}</div>`;
                 },
                 item(data, escape) {
-                    const iso = isPais && (data.iso || isoMap[data.value]) ? (data.iso || isoMap[data.value]) : '';
-                    const isoText = iso ? ` <span class="text-muted small">(${escape(iso)})</span>` : '';
-                    return `<div>${escape(data.text)}${isoText}</div>`;
+                    const rawIso = isPais && (data.iso || isoMap[data.value]) ? String(data.iso || isoMap[data.value]).trim() : '';
+                    const isoLower = /^[a-zA-Z]{2}$/.test(rawIso) ? rawIso.toLowerCase() : '';
+                    const isoUpper = rawIso ? rawIso.toUpperCase() : '';
+                    const flagHtml = isoLower
+                        ? `<span class="fi fi-${escape(isoLower)} cs-flag cs-flag-sm me-2" aria-hidden="true"></span>`
+                        : '';
+                    const isoText = isoUpper ? ` <span class="text-muted small">(${escape(isoUpper)})</span>` : '';
+                    return `<div class="d-inline-flex align-items-center">${flagHtml}<span>${escape(data.text)}${isoText}</span></div>`;
                 },
                 no_results() {
                     return '<div class="no-results p-2 text-muted small">No se encontraron coincidencias</div>';

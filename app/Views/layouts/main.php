@@ -129,6 +129,7 @@ $renderSidebarNav = static function (string $activePage) use ($assetVer, $curren
     <link href="<?= Url::e(Url::asset('vendor/fonts/fonts.css?v=' . $assetVer)) ?>" rel="stylesheet">
     <link href="<?= Url::e(Url::asset('vendor/bootstrap/css/bootstrap.min.css?v=' . $assetVer)) ?>" rel="stylesheet">
     <link href="<?= Url::e(Url::asset('vendor/bootstrap-icons/font/bootstrap-icons.min.css?v=' . $assetVer)) ?>" rel="stylesheet">
+    <link href="<?= Url::e(Url::asset('vendor/flag-icons/css/flag-icons.min.css?v=' . $assetVer)) ?>" rel="stylesheet">
     <link href="<?= Url::e(Url::asset('vendor/tom-select/css/tom-select.bootstrap5.min.css?v=' . $assetVer)) ?>" rel="stylesheet">
     <link href="<?= Url::e(Url::asset('css/styles.css?v=' . $assetVer)) ?>" rel="stylesheet">
 </head>

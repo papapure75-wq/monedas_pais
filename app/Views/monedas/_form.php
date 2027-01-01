@@ -40,7 +40,7 @@ $currentReversoUrl = $currentReversoUrl ?? null;
                         <?php foreach ($paises as $p): ?>
                             <option
                                 value="<?= (int) $p['id'] ?>"
-                                data-iso="<?= Url::e($p['codigo_iso'] ?? '') ?>"
+                                data-iso="<?= Url::e(strtolower((string) ($p['codigo_iso'] ?? ''))) ?>"
                                 data-moneda="<?= Url::e($p['moneda_oficial'] ?? '') ?>"
                                 data-simbolo="<?= Url::e($p['simbolo_moneda'] ?? '') ?>"
                                 data-codigo-moneda="<?= Url::e($p['codigo_moneda'] ?? '') ?>"

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\Controllers\MonedaController;
 use App\Core\Auth;
+use App\Core\Flag;
 use App\Core\Url;
 
 $hasActiveFilters = $activeFilters !== [];
@@ -100,7 +101,7 @@ if ($totalPages > 1) {
                 <?php foreach ($paises as $p): ?>
                     <option
                         value="<?= (int) $p['id'] ?>"
-                        data-iso="<?= Url::e($p['codigo_iso'] ?? '') ?>"
+                        data-iso="<?= Url::e(strtolower((string) ($p['codigo_iso'] ?? ''))) ?>"
                         <?= $filters['pais_id'] === (int) $p['id'] ? 'selected' : '' ?>
                     >
                         <?= Url::e($p['nombre']) ?>
@@ -275,10 +276,13 @@ if ($totalPages > 1) {
                                 </a>
                             </td>
                             <td>
-                                <span class="fw-semibold text-navy small"><?= Url::e($m['pais_nombre']) ?></span>
-                                <?php if (!empty($m['pais_iso'])): ?>
-                                    <span class="badge bg-light text-muted border font-monospace ms-1" style="font-size: 0.68rem;"><?= Url::e($m['pais_iso']) ?></span>
-                                <?php endif; ?>
+                                <span class="d-inline-flex align-items-center gap-2">
+                                    <?= Flag::html($m['pais_iso'] ?? null, (string) $m['pais_nombre'], 'sm') ?>
+                                    <span class="fw-semibold text-navy small"><?= Url::e($m['pais_nombre']) ?></span>
+                                    <?php if (!empty($m['pais_iso'])): ?>
+                                        <span class="badge bg-light text-muted border font-monospace" style="font-size: 0.68rem;"><?= Url::e($m['pais_iso']) ?></span>
+                                    <?php endif; ?>
+                                </span>
                             </td>
                             <td class="text-center small fw-semibold text-navy cs-tabular">
                                 <?= $m['anio'] !== null ? (int) $m['anio'] : '<span class="text-muted fw-normal">&mdash;</span>' ?>
@@ -370,12 +374,13 @@ if ($totalPages > 1) {
                     </div>
 
                     <div class="card-body p-2 d-flex flex-column">
-                        <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
-                            <a href="<?= Url::e(Url::to('/monedas/ver/' . $mId)) ?>" class="fw-bold text-navy text-decoration-none small text-truncate" title="<?= Url::e($m['pais_nombre']) ?>">
-                                <?= Url::e($m['pais_nombre']) ?>
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                            <a href="<?= Url::e(Url::to('/monedas/ver/' . $mId)) ?>" class="d-inline-flex align-items-center gap-2 fw-bold text-navy text-decoration-none small text-truncate min-w-0" title="<?= Url::e($m['pais_nombre']) ?>">
+                                <?= Flag::html($m['pais_iso'] ?? null, (string) $m['pais_nombre'], 'md') ?>
+                                <span class="text-truncate"><?= Url::e($m['pais_nombre']) ?></span>
                             </a>
                             <?php if (!empty($m['pais_iso'])): ?>
-                                <span class="text-muted font-monospace" style="font-size: 0.68rem;"><?= Url::e($m['pais_iso']) ?></span>
+                                <span class="text-muted font-monospace flex-shrink-0" style="font-size: 0.68rem;"><?= Url::e($m['pais_iso']) ?></span>
                             <?php endif; ?>
                         </div>
 

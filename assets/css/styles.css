@@ -1022,6 +1022,36 @@ h1, .h1, .cs-serif {
     border-radius: 12px;
 }
 
+/* Banderas SVG locales (flag-icons 4x3) */
+.cs-flag {
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px rgba(15, 34, 56, 0.14);
+    background-size: cover;
+    background-position: 50%;
+}
+
+.cs-flag-sm {
+    font-size: 1.05em;
+}
+
+.cs-flag-md {
+    font-size: 1.25em;
+}
+
+.cs-flag-lg {
+    font-size: 1.6em;
+}
+
+.cs-flag-fallback {
+    display: inline-block;
+    vertical-align: middle;
+    flex-shrink: 0;
+    line-height: 1;
+}
+
 /* Formularios focus */
 .form-control:focus,
 .form-select:focus {
@@ -1136,5 +1166,11 @@ h1, .h1, .cs-serif {
     a {
         color: #000000 !important;
         text-decoration: none !important;
+    }
+
+    .cs-flag {
+        print-color-adjust: exact !important;
+        -webkit-print-color-adjust: exact !important;
+        box-shadow: 0 0 0 0.5pt rgba(15, 34, 56, 0.25) !important;
     }
 }

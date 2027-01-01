@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use App\Core\Auth;
+use App\Core\Flag;
 use App\Core\Url;
 
 $mId    = (int) $moneda['id'];
@@ -11,8 +12,9 @@ $mTitle = $moneda['pais_nombre'] . ' — ' . $moneda['denominacion'] . ($moneda[
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
     <div>
         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-            <span class="badge badge-cs-navy px-3 py-1">
-                <i class="bi bi-globe2 text-gold me-1"></i><?= Url::e($moneda['pais_nombre']) ?><?= !empty($moneda['pais_iso']) ? ' (' . Url::e($moneda['pais_iso']) . ')' : '' ?>
+            <span class="badge badge-cs-navy px-3 py-1 d-inline-flex align-items-center gap-2">
+                <?= Flag::html($moneda['pais_iso'] ?? null, (string) $moneda['pais_nombre'], 'sm') ?>
+                <span><?= Url::e($moneda['pais_nombre']) ?><?= !empty($moneda['pais_iso']) ? ' (' . Url::e($moneda['pais_iso']) . ')' : '' ?></span>
             </span>
             <span class="badge badge-cs-gold px-3 py-1"><?= Url::e($moneda['denominacion']) ?></span>
             <?php if (!empty($moneda['album_nombre'])): ?>
@@ -137,7 +139,13 @@ $mTitle = $moneda['pais_nombre'] . ' — ' . $moneda['denominacion'] . ($moneda[
                 <dl class="row mb-4 small">
                     <dt class="col-sm-4 text-muted py-2">País</dt>
                     <dd class="col-sm-8 fw-semibold text-navy py-2 mb-0">
-                        <?= Url::e($moneda['pais_nombre']) ?><?= !empty($moneda['pais_iso']) ? ' (' . Url::e($moneda['pais_iso']) . ')' : '' ?>
+                        <span class="d-inline-flex align-items-center gap-2">
+                            <?= Flag::html($moneda['pais_iso'] ?? null, (string) $moneda['pais_nombre'], 'lg') ?>
+                            <span><?= Url::e($moneda['pais_nombre']) ?></span>
+                            <?php if (!empty($moneda['pais_iso'])): ?>
+                                <span class="badge bg-light border text-muted font-monospace"><?= Url::e($moneda['pais_iso']) ?></span>
+                            <?php endif; ?>
+                        </span>
                     </dd>
 
                     <dt class="col-sm-4 text-muted py-2 border-top">Álbum</dt>

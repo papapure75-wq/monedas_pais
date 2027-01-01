@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use App\Core\Flag;
 use App\Core\Url;
 
 require __DIR__ . '/_nav.php';
@@ -22,7 +23,7 @@ require __DIR__ . '/_nav.php';
             <select id="fPais" name="pais_id" class="form-select js-select-pais" data-placeholder="Todos los países..." data-allow-clear="true">
                 <option value="">Todos los países</option>
                 <?php foreach ($paises as $p): ?>
-                    <option value="<?= (int) $p['id'] ?>" data-iso="<?= Url::e($p['codigo_iso'] ?? '') ?>" <?= $filtros['pais_id'] === (int) $p['id'] ? 'selected' : '' ?>><?= Url::e($p['nombre']) ?></option>
+                    <option value="<?= (int) $p['id'] ?>" data-iso="<?= Url::e(strtolower((string) ($p['codigo_iso'] ?? ''))) ?>" <?= $filtros['pais_id'] === (int) $p['id'] ? 'selected' : '' ?>><?= Url::e($p['nombre']) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
@@ -75,7 +76,12 @@ require __DIR__ . '/_nav.php';
                 <?php else: ?>
                     <?php foreach ($rows as $r): ?>
                         <tr>
-                            <td class="ps-3 fw-semibold text-navy"><?= Url::e($r['pais_nombre']) ?></td>
+                            <td class="ps-3 fw-semibold text-navy">
+                                <span class="d-inline-flex align-items-center gap-2">
+                                    <?= Flag::html($r['pais_iso'] ?? null, (string) $r['pais_nombre'], 'sm') ?>
+                                    <span><?= Url::e($r['pais_nombre']) ?></span>
+                                </span>
+                            </td>
                             <td><?= !empty($r['album_nombre']) ? Url::e($r['album_nombre']) : '<span class="text-muted">Sin álbum</span>' ?></td>
                             <td>
                                 <a href="<?= Url::e(Url::to('/monedas/ver/' . (int) $r['id'])) ?>" class="text-decoration-none text-navy fw-semibold">

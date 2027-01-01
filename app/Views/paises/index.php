@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use App\Core\Auth;
+use App\Core\Flag;
 use App\Core\Url;
 
 $totalPaises      = count($paises);
@@ -147,14 +148,17 @@ $paisesSinMonedas = $totalPaises - $paisesConMonedas;
                     >
                         <td class="ps-4 text-muted small cs-tabular" data-pais-index><?= $index + 1 ?></td>
                         <td class="fw-semibold text-navy">
-                            <?php if ($hasCoins): ?>
-                                <i class="bi bi-star-fill text-gold me-1" title="Presente en tu colección"></i>
-                                <a href="<?= Url::e(Url::to('/monedas?pais_id=' . (int) $pais['id'])) ?>" class="text-decoration-none text-navy">
-                                    <?= Url::e($pais['nombre']) ?>
-                                </a>
-                            <?php else: ?>
-                                <?= Url::e($pais['nombre']) ?>
-                            <?php endif; ?>
+                            <span class="d-inline-flex align-items-center gap-2">
+                                <?= Flag::html($pais['codigo_iso'] ?? null, (string) $pais['nombre'], 'md') ?>
+                                <?php if ($hasCoins): ?>
+                                    <a href="<?= Url::e(Url::to('/monedas?pais_id=' . (int) $pais['id'])) ?>" class="text-decoration-none text-navy">
+                                        <?= Url::e($pais['nombre']) ?>
+                                    </a>
+                                    <i class="bi bi-star-fill text-gold small" title="Presente en tu colección"></i>
+                                <?php else: ?>
+                                    <span><?= Url::e($pais['nombre']) ?></span>
+                                <?php endif; ?>
+                            </span>
                         </td>
                         <td>
                             <?php if (!empty($pais['codigo_iso'])): ?>

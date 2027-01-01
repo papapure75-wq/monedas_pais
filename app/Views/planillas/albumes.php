@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use App\Core\Flag;
 use App\Core\Url;
 
 require __DIR__ . '/_nav.php';
@@ -24,7 +25,7 @@ require __DIR__ . '/_nav.php';
             <select id="fPaisG" name="pais_id" class="form-select js-select-pais" data-placeholder="Todos los países..." data-allow-clear="true">
                 <option value="">Todos los países</option>
                 <?php foreach ($paises as $p): ?>
-                    <option value="<?= (int) $p['id'] ?>" data-iso="<?= Url::e($p['codigo_iso'] ?? '') ?>" <?= $filtros['pais_id'] === (int) $p['id'] ? 'selected' : '' ?>><?= Url::e($p['nombre']) ?></option>
+                    <option value="<?= (int) $p['id'] ?>" data-iso="<?= Url::e(strtolower((string) ($p['codigo_iso'] ?? ''))) ?>" <?= $filtros['pais_id'] === (int) $p['id'] ? 'selected' : '' ?>><?= Url::e($p['nombre']) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
@@ -70,7 +71,12 @@ require __DIR__ . '/_nav.php';
                     <tbody>
                         <?php foreach ($grupo['items'] as $item): ?>
                             <tr>
-                                <td class="ps-3 fw-semibold text-navy"><?= Url::e($item['pais_nombre']) ?></td>
+                                <td class="ps-3 fw-semibold text-navy">
+                                    <span class="d-inline-flex align-items-center gap-2">
+                                        <?= Flag::html($item['pais_iso'] ?? null, (string) $item['pais_nombre'], 'sm') ?>
+                                        <span><?= Url::e($item['pais_nombre']) ?></span>
+                                    </span>
+                                </td>
                                 <td><a href="<?= Url::e(Url::to('/monedas/ver/' . (int) $item['id'])) ?>" class="text-decoration-none text-navy fw-semibold"><?= Url::e($item['denominacion']) ?></a></td>
                                 <td class="text-center"><?= $item['anio'] !== null ? (int) $item['anio'] : '&mdash;' ?></td>
                                 <td class="text-end fw-semibold text-navy"><?= number_format((int) $item['cantidad'], 0, ',', '.') ?></td>

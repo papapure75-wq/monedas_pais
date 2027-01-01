@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\Controllers\MonedaController;
 use App\Core\Auth;
+use App\Core\Flag;
 use App\Core\Url;
 ?>
 
@@ -97,8 +98,11 @@ use App\Core\Url;
                                 </a>
                             </td>
                             <td class="fw-semibold small" style="color: var(--cs-navy);">
-                                <?= Url::e($m['pais_nombre']) ?>
-                                <?php if (!empty($m['pais_iso'])): ?><span class="badge text-bg-light border text-muted font-monospace ms-1"><?= Url::e($m['pais_iso']) ?></span><?php endif; ?>
+                                <span class="d-inline-flex align-items-center gap-2">
+                                    <?= Flag::html($m['pais_iso'] ?? null, (string) $m['pais_nombre'], 'sm') ?>
+                                    <span><?= Url::e($m['pais_nombre']) ?></span>
+                                    <?php if (!empty($m['pais_iso'])): ?><span class="badge text-bg-light border text-muted font-monospace"><?= Url::e($m['pais_iso']) ?></span><?php endif; ?>
+                                </span>
                             </td>
                             <td class="text-center small text-muted"><?= $m['anio'] !== null ? (int) $m['anio'] : '&mdash;' ?></td>
                             <td class="text-center small">

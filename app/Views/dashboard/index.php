@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use App\Controllers\MonedaController;
 use App\Core\Auth;
+use App\Core\Flag;
 use App\Core\Url;
 
 $maxPiezasAlbum = 1;
@@ -155,7 +156,12 @@ foreach ($resumenPaises as $rp) {
                                     <?= Url::e($m['denominacion']) ?>
                                 </a>
                             </td>
-                            <td class="fw-semibold small" style="color: var(--cs-navy);"><?= Url::e($m['pais_nombre']) ?></td>
+                            <td class="fw-semibold small" style="color: var(--cs-navy);">
+                                <span class="d-inline-flex align-items-center gap-2">
+                                    <?= Flag::html($m['pais_iso'] ?? null, (string) $m['pais_nombre'], 'sm') ?>
+                                    <span><?= Url::e($m['pais_nombre']) ?></span>
+                                </span>
+                            </td>
                             <td class="text-center small text-muted"><?= $m['anio'] !== null ? (int) $m['anio'] : '&mdash;' ?></td>
                             <td class="small">
                                 <?php if (!empty($m['album_nombre'])): ?>
@@ -240,8 +246,9 @@ foreach ($resumenPaises as $rp) {
                             <?php $pct = min(100, max(6, (int) round(((int) $rp['piezas'] / $maxPiezasPais) * 100))); ?>
                             <div>
                                 <div class="d-flex justify-content-between align-items-center small mb-1">
-                                    <a href="<?= Url::e(Url::to('/monedas?pais_id=' . (int) $rp['id'])) ?>" class="fw-semibold text-decoration-none" style="color: var(--cs-navy);">
-                                        <?= Url::e($rp['nombre']) ?>
+                                    <a href="<?= Url::e(Url::to('/monedas?pais_id=' . (int) $rp['id'])) ?>" class="d-inline-flex align-items-center gap-2 fw-semibold text-decoration-none" style="color: var(--cs-navy);">
+                                        <?= Flag::html($rp['codigo_iso'] ?? null, (string) $rp['nombre'], 'sm') ?>
+                                        <span><?= Url::e($rp['nombre']) ?></span>
                                     </a>
                                     <span class="fw-bold" style="color: var(--cs-navy);">
                                         <?= number_format((int) $rp['piezas'], 0, ',', '.') ?> <span class="text-muted fw-normal">pzas</span>
